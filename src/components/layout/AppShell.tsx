@@ -18,7 +18,7 @@ const ITENS: ItemMenu[] = [
   { rota: "/hospedes", rotulo: "Hóspedes", emoji: "👥" },
   { rota: "/financeiro", rotulo: "Financeiro", emoji: "💰", somenteAdmin: true },
   { rota: "/quartos", rotulo: "Quartos", emoji: "🗝️" },
-  { rota: "/mapeamento", rotulo: "Mapeamento", emoji: "🧭" },
+  { rota: "/mapeamento", rotulo: "Mapeamento", emoji: "🧭", somenteAdmin: true },
 ];
 
 export default function AppShell({ children }: { children: ReactNode }) {
