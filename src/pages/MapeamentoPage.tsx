@@ -1,0 +1,68 @@
+// Esta é a aba "Mapeamento": um guia dentro do próprio sistema, escrito em
+// português simples, para a Brenda (e qualquer outra pessoa da recepção)
+// saber como usar o app. O conteúdo vai crescendo conforme cada etapa
+// do sistema for sendo construída.
+
+interface Secao {
+  titulo: string;
+  itens: string[];
+}
+
+const SECOES: Secao[] = [
+  {
+    titulo: "Como entrar no sistema",
+    itens: [
+      "Abra o endereço do site (o link vai ficar salvo nos favoritos do seu celular/computador).",
+      "Digite o e-mail e a senha cadastrados.",
+      "Se errar a senha, não tem problema: tente de novo com calma.",
+    ],
+  },
+  {
+    titulo: "Onde fica cada coisa",
+    itens: [
+      "Painel: visão geral do mês (ainda em construção).",
+      "Calendário: quartos e kitnetes dia a dia (ainda em construção).",
+      "Reservas: cadastrar e consultar reservas (ainda em construção).",
+      "Indicadores: números do negócio, só para quem é administrador (ainda em construção).",
+      "Hóspedes: lista de hóspedes e histórico (ainda em construção).",
+      "Financeiro: entradas, saídas e retiradas, só para administrador (ainda em construção).",
+      "Quartos: cadastro e preços dos quartos/kitnetes (ainda em construção).",
+      "Mapeamento: esta página — o guia de uso.",
+    ],
+  },
+  {
+    titulo: "Se aparecer 'sem conexão'",
+    itens: [
+      "Verifique se o celular/computador está com internet (Wi-Fi ou dados móveis).",
+      "Espere alguns segundos e tente recarregar a página.",
+      "Se o problema continuar, me avise (Claude) para a gente verificar juntos.",
+    ],
+  },
+];
+
+export default function MapeamentoPage() {
+  return (
+    <div className="p-6 max-w-2xl mx-auto">
+      <h1 className="titulo-secao text-2xl text-olive mb-1">Mapeamento</h1>
+      <p className="text-sm text-ink-light/70 mb-6">
+        Guia simples de como usar o sistema da Monte Verde Hospedagens.
+      </p>
+
+      <div className="flex flex-col gap-5">
+        {SECOES.map((secao) => (
+          <div
+            key={secao.titulo}
+            className="bg-card-light rounded-xl p-5 border border-black/5"
+          >
+            <h2 className="font-medium text-olive mb-3">{secao.titulo}</h2>
+            <ul className="list-disc list-inside space-y-1.5 text-sm text-ink-light/90">
+              {secao.itens.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

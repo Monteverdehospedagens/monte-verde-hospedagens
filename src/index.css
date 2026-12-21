@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cor-fundo: #f2ede1;
+  --cor-cartao: #fbf8f1;
+  --cor-texto: #2b2e20;
+  --cor-oliva: #41452f;
+  --cor-oliva-escura: #33372a;
+  --cor-dourado: #d9902f;
+  --cor-dourado-claro: #e8b060;
+  --cor-creme: #f5ebd3;
+}
+
+[data-tema="escuro"] {
+  --cor-fundo: #2a2d21;
+  --cor-cartao: #353928;
+  --cor-texto: #f3ead5;
+  --cor-dourado: #e3a24e;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: "Jost", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.titulo-secao {
+  font-family: "Marcellus", serif;
+}
+
+.numeros {
+  font-variant-numeric: tabular-nums;
+}
+
+.marca-maiuscula {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
