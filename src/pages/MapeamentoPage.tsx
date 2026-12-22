@@ -24,7 +24,7 @@ const SECOES: Secao[] = [
       "Calendário: quartos e kitnetes dia a dia, com as cores de disponível/ocupado/check-in/check-out.",
       "Reservas: cadastrar reservas, calcular o valor automaticamente e fazer check-in, check-out e pagamento.",
       "Indicadores: números do negócio, só para quem é administrador (ainda em construção).",
-      "Hóspedes: lista de hóspedes e histórico (ainda em construção).",
+      "Hóspedes: cadastro, frequência e histórico de visitas de cada pessoa.",
       "Financeiro: o livro-caixa — entradas, saídas, retiradas e poupança, só para administrador.",
       "Quartos: cadastro e preços dos quartos/kitnetes.",
       "Mapeamento: esta página — o guia de uso.",
@@ -40,6 +40,17 @@ const SECOES: Secao[] = [
       "Quando uma reserva é marcada como paga, o lançamento de entrada aparece aqui sozinho — não precisa lançar de novo.",
       "'Importar planilha (CSV)' serve para trazer de uma vez um mês inteiro vindo do Excel/Google Sheets: salve a planilha como CSV com as colunas data, descricao, entrada, saida e envie o arquivo.",
       "Toque em qualquer lançamento da lista para editar ou excluir.",
+    ],
+  },
+  {
+    titulo: "Como usar Hóspedes",
+    itens: [
+      "Os números do topo mostram quantas pessoas já se hospedaram, quantas voltaram, quantos cadastros existem e a média de vezes por hóspede.",
+      "O selo mostra se a pessoa é Nova (1ª vez), Voltou (2 a 4 vezes) ou Fiel (5 vezes ou mais).",
+      "Os nomes vêm tanto das reservas feitas no sistema quanto do histórico antigo da planilha — mesmo quem nunca teve cadastro aparece na lista, marcado como 'sem cadastro'.",
+      "Toque no nome de alguém pra ver todas as visitas dela, o quarto preferido e o canal mais usado.",
+      "Use 'Criar cadastro' pra completar a ficha de alguém que ainda não tem uma (CPF, WhatsApp, data de nascimento etc.).",
+      "Se a mesma pessoa aparecer duas vezes com o nome escrito diferente (ex.: 'Rafafel' e 'Rafael Fioravante'), use 'Mesclar hóspedes' pra juntar os dois em um só.",
     ],
   },
   {

@@ -33,6 +33,19 @@ export async function listarLancamentosDoMes(mesISO: string): Promise<Lancamento
   return (data || []) as Lancamento[];
 }
 
+// Lançamentos de entrada vindos do histórico importado da planilha — usados
+// pra extrair o nome do hóspede e montar a frequência (seção 5.5 do prompt).
+export async function listarLancamentosPlanilhaEntrada(): Promise<Lancamento[]> {
+  const { data, error } = await supabase
+    .from("lancamentos")
+    .select("*")
+    .eq("origem", "planilha")
+    .eq("tipo", "entrada")
+    .order("data", { ascending: true });
+  if (error) throw error;
+  return (data || []) as Lancamento[];
+}
+
 // Lista os meses (AAAA-MM) que já têm algum lançamento, do mais recente
 // pro mais antigo — usada pra montar o seletor de mês.
 export async function listarMesesComLancamentos(): Promise<string[]> {

@@ -42,6 +42,8 @@ export default function ReservasPage() {
     reservaId?: string;
     quartoIdInicial?: string;
     checkinInicial?: string;
+    hospedeNomeInicial?: string;
+    whatsappInicial?: string;
   } | null>(null);
 
   const mapaQuartos = useMemo(() => {
@@ -78,12 +80,19 @@ export default function ReservasPage() {
     const novaParam = searchParams.get("nova");
     const quartoParam = searchParams.get("quarto_id") || undefined;
     const checkinParam = searchParams.get("checkin") || undefined;
+    const hospedeNomeParam = searchParams.get("hospede_nome") || undefined;
+    const whatsappParam = searchParams.get("whatsapp") || undefined;
 
     if (idParam) {
       setFormAberto({ reservaId: idParam });
       setSearchParams({}, { replace: true });
     } else if (novaParam || quartoParam) {
-      setFormAberto({ quartoIdInicial: quartoParam, checkinInicial: checkinParam });
+      setFormAberto({
+        quartoIdInicial: quartoParam,
+        checkinInicial: checkinParam,
+        hospedeNomeInicial: hospedeNomeParam,
+        whatsappInicial: whatsappParam,
+      });
       setSearchParams({}, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -180,6 +189,8 @@ export default function ReservasPage() {
           reservaId={formAberto.reservaId}
           quartoIdInicial={formAberto.quartoIdInicial}
           checkinInicial={formAberto.checkinInicial}
+          hospedeNomeInicial={formAberto.hospedeNomeInicial}
+          whatsappInicial={formAberto.whatsappInicial}
           aoFechar={() => setFormAberto(null)}
           aoSalvar={carregar}
         />

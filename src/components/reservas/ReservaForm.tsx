@@ -27,6 +27,8 @@ interface Props {
   reservaId?: string;
   quartoIdInicial?: string;
   checkinInicial?: string;
+  hospedeNomeInicial?: string;
+  whatsappInicial?: string;
   aoFechar: () => void;
   aoSalvar: () => void;
 }
@@ -35,6 +37,8 @@ export default function ReservaForm({
   reservaId,
   quartoIdInicial,
   checkinInicial,
+  hospedeNomeInicial,
+  whatsappInicial,
   aoFechar,
   aoSalvar,
 }: Props) {
@@ -51,8 +55,8 @@ export default function ReservaForm({
   );
 
   const [quartoId, setQuartoId] = useState(quartoIdInicial || "");
-  const [hospedeNome, setHospedeNome] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [hospedeNome, setHospedeNome] = useState(hospedeNomeInicial || "");
+  const [whatsapp, setWhatsapp] = useState(whatsappInicial || "");
   const [documento, setDocumento] = useState("");
   const [checkin, setCheckin] = useState(checkinInicial || hojeISO());
   const [checkout, setCheckout] = useState(adicionarDias(checkinInicial || hojeISO(), 1));

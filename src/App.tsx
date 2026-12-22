@@ -9,6 +9,7 @@ import QuartosPage from "./pages/QuartosPage";
 import ReservasPage from "./pages/ReservasPage";
 import CalendarioPage from "./pages/CalendarioPage";
 import FinanceiroPage from "./pages/FinanceiroPage";
+import HospedesPage from "./pages/HospedesPage";
 
 function Carregando() {
   return (
@@ -80,10 +81,7 @@ export default function App() {
           path="/indicadores"
           element={<PlaceholderPage titulo="Indicadores" etapa="Etapa 5" />}
         />
-        <Route
-          path="/hospedes"
-          element={<PlaceholderPage titulo="Hóspedes" etapa="Etapa 4" />}
-        />
+        <Route path="/hospedes" element={<HospedesPage />} />
         <Route path="/financeiro" element={<FinanceiroPage />} />
         <Route path="/quartos" element={<QuartosPage />} />
         <Route path="/mapeamento" element={<MapeamentoPage />} />
