@@ -25,19 +25,20 @@ function normalizar(texto: string): string {
 // Devolve null quando a linha não parece ser uma estadia (é outro tipo de
 // receita, ou não sobrou nada reconhecível depois de limpar).
 export function extrairNomeDaDescricao(descricaoOriginal: string): { nome: string; noites: number } | null {
-  const desc0 = normalizar(descricaoOriginal);
+  const paraChecarIgnorar = normalizar(descricaoOriginal);
+  if (PALAVRAS_IGNORAR_DESCRICAO.some((p) => paraChecarIgnorar.includes(p))) return null;
 
-  if (PALAVRAS_IGNORAR_DESCRICAO.some((p) => desc0.includes(p))) return null;
-
-  let texto = desc0;
+  // Daqui pra baixo trabalhamos em cima do texto original (sem deixar tudo
+  // maiúsculo), só pra mostrar o nome da pessoa do jeito que foi digitado.
+  let texto = descricaoOriginal.trim();
   let noites = 1;
 
-  const prefixoDiaria = texto.match(/^(\d+)\s*DI[AÁ]RIAS?\.?\s*/);
+  const prefixoDiaria = texto.match(/^(\d+)\s*di[aá]rias?\.?\s*/i);
   if (prefixoDiaria) {
     noites = parseInt(prefixoDiaria[1], 10) || 1;
     texto = texto.slice(prefixoDiaria[0].length);
   } else {
-    const prefixoD = texto.match(/^(\d+)\s*D\.?\s+/);
+    const prefixoD = texto.match(/^(\d+)\s*d\.?\s+/i);
     if (prefixoD) {
       noites = parseInt(prefixoD[1], 10) || 1;
       texto = texto.slice(prefixoD[0].length);
@@ -45,17 +46,17 @@ export function extrairNomeDaDescricao(descricaoOriginal: string): { nome: strin
   }
 
   texto = texto.replace(/\([^)]*\)/g, " ");
-  texto = texto.replace(/\d+\s*HOS\b/g, " ");
-  texto = texto.replace(/AIRBNB|AIRNB|AIRBN/g, " ");
-  texto = texto.replace(/KITNETES?|KITENETE|KINETE/g, " ");
-  texto = texto.replace(/RORAIMA/g, " ");
-  texto = texto.replace(/MENSAL/g, " ");
-  texto = texto.replace(/SEMANAL/g, " ");
-  texto = texto.replace(/QUARTO\s*\d+/g, " ");
-  texto = texto.replace(/SEG\s*A\s*SEX/g, " ");
-  texto = texto.replace(/CARNAVAL/g, " ");
-  texto = texto.replace(/ALUGUEL\s*ATRASADO/g, " ");
-  texto = texto.replace(/QUA\s*A\s*SEXT/g, " ");
+  texto = texto.replace(/\d+\s*hos\b/gi, " ");
+  texto = texto.replace(/airbnb|airnb|airbn/gi, " ");
+  texto = texto.replace(/kitnetes?|kitenete|kinete/gi, " ");
+  texto = texto.replace(/roraima/gi, " ");
+  texto = texto.replace(/mensal/gi, " ");
+  texto = texto.replace(/semanal/gi, " ");
+  texto = texto.replace(/quarto\s*\d+/gi, " ");
+  texto = texto.replace(/seg\s*a\s*sex/gi, " ");
+  texto = texto.replace(/carnaval/gi, " ");
+  texto = texto.replace(/aluguel\s*atrasado/gi, " ");
+  texto = texto.replace(/qua\s*a\s*sext/gi, " ");
 
   const nome = texto.replace(/\s+/g, " ").trim();
   if (!nome) return null;
@@ -65,7 +66,7 @@ export function extrairNomeDaDescricao(descricaoOriginal: string): { nome: strin
 // Um nome da planilha (2+ palavras) se liga ao cadastro quando todas as
 // palavras dele aparecem no nome cadastrado (ou num apelido já salvo).
 function nomeBateComCadastro(nomeExtraido: string, hospede: Hospede): boolean {
-  const palavras = nomeExtraido.split(" ").filter(Boolean);
+  const palavras = normalizar(nomeExtraido).split(" ").filter(Boolean);
   const candidatos = [hospede.nome, ...(hospede.apelidos || [])].map(normalizar);
 
   return candidatos.some((candidato) => {
