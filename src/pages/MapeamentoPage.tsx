@@ -20,14 +20,36 @@ const SECOES: Secao[] = [
   {
     titulo: "Onde fica cada coisa",
     itens: [
-      "Painel: visão geral do mês (ainda em construção).",
+      "Painel: visão geral do mês (hoje, alertas, ocupação dos quartos, ranking e previsão).",
       "Calendário: quartos e kitnetes dia a dia, com as cores de disponível/ocupado/check-in/check-out.",
       "Reservas: cadastrar reservas, calcular o valor automaticamente e fazer check-in, check-out e pagamento.",
-      "Indicadores: números do negócio, só para quem é administrador (ainda em construção).",
+      "Indicadores: números do negócio mês a mês e previsão para o ano que vem, só para quem é administrador.",
       "Hóspedes: cadastro, frequência e histórico de visitas de cada pessoa.",
       "Financeiro: o livro-caixa — entradas, saídas, retiradas e poupança, só para administrador.",
       "Quartos: cadastro e preços dos quartos/kitnetes.",
       "Mapeamento: esta página — o guia de uso.",
+    ],
+  },
+  {
+    titulo: "Como usar o Painel",
+    itens: [
+      "Use as setinhas (‹ ›) no topo para trocar de mês.",
+      "O cartão 'Hoje' mostra quem chega e quem sai hoje, e quantos quartos estão ocupados ou livres.",
+      "Os alertas avisam check-in amanhã, pagamento pendente, quarto de diária sem reserva na próxima semana e aluguel mensal atrasado.",
+      "A lista de quartos mostra a ocupação de cada um no mês — toque num quarto pra ver o histórico dos últimos 6 meses dele.",
+      "Mais embaixo: ranking dos quartos mais reservados no ano, de onde vem a receita (por canal), evolução do lucro mês a mês, maiores despesas e a previsão de ocupação/receita dos próximos dias.",
+    ],
+  },
+  {
+    titulo: "Como usar os Indicadores",
+    itens: [
+      "Esta página é só para administrador — pensada pra apresentar os números do negócio (tem um botão 'Modo apresentação' que esconde o menu e usa a tela toda).",
+      "Só entram nos números os meses já fechados (o mês atual, ainda em andamento, não entra — só aparece como estimativa lá na previsão).",
+      "Logo no topo: faturamento, despesas, lucro e margem do período todo, com a média por mês.",
+      "'Divisão do lucro' mostra quanto foi pra cada sócio e quanto foi pra poupança, e quantos dias de despesa a poupança cobre.",
+      "A barra de atalhos (os mesinhos) leva direto pro bloco daquele mês, mais embaixo na página.",
+      "Cada mês tem um bloco com os números dele e um resumo em frases, tipo um texto pronto pra explicar o mês.",
+      "No fim da página: previsão para o ano que vem, em 3 cenários (conservador, realista, otimista) — dá pra mudar o IPCA usado na conta.",
     ],
   },
   {
