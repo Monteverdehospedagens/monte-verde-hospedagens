@@ -17,6 +17,14 @@ export interface Lancamento {
   criado_em: string;
 }
 
+// Todos os lançamentos (usado pelo Painel e pelos Indicadores, que olham
+// vários meses de uma vez só).
+export async function listarTodosLancamentos(): Promise<Lancamento[]> {
+  const { data, error } = await supabase.from("lancamentos").select("*").order("data", { ascending: true });
+  if (error) throw error;
+  return (data || []) as Lancamento[];
+}
+
 // mesISO no formato "AAAA-MM"
 export async function listarLancamentosDoMes(mesISO: string): Promise<Lancamento[]> {
   const inicio = `${mesISO}-01`;

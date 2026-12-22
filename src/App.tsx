@@ -10,6 +10,8 @@ import ReservasPage from "./pages/ReservasPage";
 import CalendarioPage from "./pages/CalendarioPage";
 import FinanceiroPage from "./pages/FinanceiroPage";
 import HospedesPage from "./pages/HospedesPage";
+import PainelPage from "./pages/PainelPage";
+import IndicadoresPage from "./pages/IndicadoresPage";
 
 function Carregando() {
   return (
@@ -71,16 +73,10 @@ export default function App() {
     <AppShell>
       <Routes>
         <Route path="/" element={<Navigate to="/painel" replace />} />
-        <Route
-          path="/painel"
-          element={<PlaceholderPage titulo="Painel" etapa="Etapa 5" />}
-        />
+        <Route path="/painel" element={<PainelPage />} />
         <Route path="/calendario" element={<CalendarioPage />} />
         <Route path="/reservas" element={<ReservasPage />} />
-        <Route
-          path="/indicadores"
-          element={<PlaceholderPage titulo="Indicadores" etapa="Etapa 5" />}
-        />
+        <Route path="/indicadores" element={<IndicadoresPage />} />
         <Route path="/hospedes" element={<HospedesPage />} />
         <Route path="/financeiro" element={<FinanceiroPage />} />
         <Route path="/quartos" element={<QuartosPage />} />

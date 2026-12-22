@@ -34,6 +34,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
   // sentido criar uma reserva (login, mapeamento).
   const mostrarBotaoReserva = !["/mapeamento", "/reservas"].includes(local.pathname);
 
+  // "Modo apresentação" dos Indicadores: tela cheia, sem menus — seção 6.3.
+  const emApresentacao =
+    local.pathname === "/indicadores" && new URLSearchParams(local.search).get("apresentacao") === "1";
+
+  if (emApresentacao) {
+    return <main className="min-h-screen bg-bg-light">{children}</main>;
+  }
+
   async function aoSair() {
     await sair();
     navigate("/login");
