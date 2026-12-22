@@ -19,6 +19,7 @@ create table if not exists public.perfis (
 alter table public.perfis enable row level security;
 
 -- Cada pessoa só enxerga o próprio perfil (nome e papel).
+drop policy if exists "perfis_select_proprio" on public.perfis;
 create policy "perfis_select_proprio"
   on public.perfis for select
   using (auth.uid() = id);
@@ -67,11 +68,13 @@ alter table public.config enable row level security;
 
 -- Qualquer pessoa logada pode ler as configurações (precisa, por exemplo,
 -- para montar a mensagem de WhatsApp ou calcular preço).
+drop policy if exists "config_select_logado" on public.config;
 create policy "config_select_logado"
   on public.config for select
   using (auth.role() = 'authenticated');
 
 -- Só administrador pode alterar configurações.
+drop policy if exists "config_update_admin" on public.config;
 create policy "config_update_admin"
   on public.config for update
   using (
@@ -81,6 +84,7 @@ create policy "config_update_admin"
     )
   );
 
+drop policy if exists "config_insert_admin" on public.config;
 create policy "config_insert_admin"
   on public.config for insert
   with check (
