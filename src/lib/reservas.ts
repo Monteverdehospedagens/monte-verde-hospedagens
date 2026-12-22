@@ -203,20 +203,69 @@ export interface DadosReserva {
   obs: string | null;
 }
 
-export async function criarReserva(dados: DadosReserva): Promise<void> {
+export async function criarReserva(dados: DadosReserva): Promise<string> {
   const hospedeId = await buscarOuCriarHospede({
     nome: dados.hospede_nome,
     whatsapp: dados.whatsapp,
     documento: dados.documento,
   });
   const { data: sessao } = await supabase.auth.getUser();
-  const { error } = await supabase.from("reservas").insert({
-    ...dados,
-    hospede_id: hospedeId,
-    criado_por: sessao.user?.id ?? null,
-    origem: "painel",
-  });
+  const { data: nova, error } = await supabase
+    .from("reservas")
+    .insert({
+      ...dados,
+      hospede_id: hospedeId,
+      criado_por: sessao.user?.id ?? null,
+      origem: "painel",
+    })
+    .select("id")
+    .single();
   if (error) throw error;
+  return nova.id as string;
+}
+
+// Mantém o lançamento do financeiro em dia com o pagamento da reserva
+// (seção 5.3 do prompt): cria, atualiza ou remove conforme o caso.
+export async function sincronizarLancamentoReserva(params: {
+  reservaId: string;
+  descricao: string;
+  valorRecebido: number;
+  canal: CanalReserva;
+  data: string;
+  temPagamento: boolean;
+}): Promise<void> {
+  const { reservaId, descricao, valorRecebido, canal, data, temPagamento } = params;
+  const { data: existente } = await supabase
+    .from("lancamentos")
+    .select("id")
+    .eq("reserva_id", reservaId)
+    .maybeSingle();
+
+  if (!temPagamento || valorRecebido <= 0) {
+    if (existente) {
+      await supabase.from("lancamentos").delete().eq("id", existente.id);
+    }
+    return;
+  }
+
+  const campos = {
+    data,
+    descricao,
+    valor: valorRecebido,
+    tipo: "entrada" as const,
+    categoria: null,
+    canal,
+    reserva_id: reservaId,
+    origem: "app" as const,
+  };
+
+  if (existente) {
+    const { error } = await supabase.from("lancamentos").update(campos).eq("id", existente.id);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from("lancamentos").insert(campos);
+    if (error) throw error;
+  }
 }
 
 export async function atualizarReserva(id: string, dados: Partial<DadosReserva>): Promise<void> {

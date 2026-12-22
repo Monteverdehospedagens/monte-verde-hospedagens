@@ -13,6 +13,7 @@ import {
   marcarComoPago,
   quartoDisponivel,
   reservasNoPeriodo,
+  sincronizarLancamentoReserva,
   type CanalReserva,
   type FormaPagamento,
   type Quarto,
@@ -211,11 +212,20 @@ export default function ReservaForm({
         obs: obs.trim() || null,
       };
 
+      const idFinal = reservaId || (await criarReserva(dados));
       if (reservaId) {
         await atualizarReserva(reservaId, dados);
-      } else {
-        await criarReserva(dados);
       }
+
+      const valorRecebido = pagamento === "pago" ? valorFinal : pagamento === "sinal" ? valorPago : 0;
+      await sincronizarLancamentoReserva({
+        reservaId: idFinal,
+        descricao: `${calculo?.noites ?? 0} diária(s) ${hospedeNome} — ${quarto?.nome || ""} (${canal})`,
+        valorRecebido,
+        canal,
+        data: checkin,
+        temPagamento: pagamento !== "pendente",
+      });
 
       const mensagem = `Olá, ${hospedeNome.split(" ")[0]}! 🌿 Sua reserva na *Monte Verde Hospedagens* está confirmada.\n🏡 ${quarto?.nome} · 👥 ${numHospedes} hóspede(s)\n📅 Check-in: ${formatarDataBR(checkin)}\n📅 Check-out: ${formatarDataBR(checkout)}\n💰 Valor total: ${formatarMoeda(valorFinal)}`;
       setConfirmacao({ whatsapp: whatsapp.trim() || null, mensagem });
@@ -238,6 +248,14 @@ export default function ReservaForm({
     setSalvando(true);
     try {
       await cancelarReserva(reservaId, motivo);
+      await sincronizarLancamentoReserva({
+        reservaId,
+        descricao: "",
+        valorRecebido: 0,
+        canal,
+        data: checkin,
+        temPagamento: false,
+      });
       aoSalvar();
       aoFechar();
     } catch (e: any) {
@@ -253,7 +271,17 @@ export default function ReservaForm({
     try {
       if (acao === "checkin") await fazerCheckin(reservaId);
       if (acao === "checkout") await fazerCheckout(reservaId);
-      if (acao === "pago") await marcarComoPago(reservaId, valorFinal, forma);
+      if (acao === "pago") {
+        await marcarComoPago(reservaId, valorFinal, forma);
+        await sincronizarLancamentoReserva({
+          reservaId,
+          descricao: `${calculo?.noites ?? 0} diária(s) ${hospedeNome} — ${quartoSelecionado?.nome || ""} (${canal})`,
+          valorRecebido: valorFinal,
+          canal,
+          data: checkin,
+          temPagamento: true,
+        });
+      }
       aoSalvar();
       aoFechar();
     } catch (e: any) {

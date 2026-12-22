@@ -8,6 +8,7 @@ import MapeamentoPage from "./pages/MapeamentoPage";
 import QuartosPage from "./pages/QuartosPage";
 import ReservasPage from "./pages/ReservasPage";
 import CalendarioPage from "./pages/CalendarioPage";
+import FinanceiroPage from "./pages/FinanceiroPage";
 
 function Carregando() {
   return (
@@ -83,10 +84,7 @@ export default function App() {
           path="/hospedes"
           element={<PlaceholderPage titulo="Hóspedes" etapa="Etapa 4" />}
         />
-        <Route
-          path="/financeiro"
-          element={<PlaceholderPage titulo="Financeiro" etapa="Etapa 3" />}
-        />
+        <Route path="/financeiro" element={<FinanceiroPage />} />
         <Route path="/quartos" element={<QuartosPage />} />
         <Route path="/mapeamento" element={<MapeamentoPage />} />
         <Route path="*" element={<Navigate to="/painel" replace />} />
