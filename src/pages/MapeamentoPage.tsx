@@ -38,6 +38,16 @@ const SECOES: Secao[] = [
       "Se o problema continuar, me avise (Claude) para a gente verificar juntos.",
     ],
   },
+  {
+    titulo: "As contas por trás do sistema",
+    itens: [
+      "GitHub (conta Monteverdehospedagens): é onde o código do sistema fica guardado, como um cofre. Entrar é feito com e-mail/senha ou 'Continuar com GitHub'.",
+      "Vercel (projeto chamado 'monte-verde-gestao'): é quem pega o código do GitHub e publica o site, deixando ele no ar. Login também é 'Continuar com GitHub'.",
+      "Supabase (projeto chamado 'Monte Verde Gestão'): é o banco de dados — onde ficam guardados reservas, hóspedes, financeiro etc. Login também é 'Continuar com GitHub'.",
+      "As três contas foram criadas com o login do GitHub da pousada, então entrar em qualquer uma delas usa a mesma conta.",
+      "Se o site parecer 'travado' numa versão antiga depois de uma mudança, normalmente é só esperar 1 ou 2 minutos: a Vercel publica uma versão nova sozinha sempre que o código muda.",
+    ],
+  },
 ];
 
 export default function MapeamentoPage() {
