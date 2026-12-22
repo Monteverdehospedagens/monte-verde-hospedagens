@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
+import { supabaseConfigurado } from "./lib/supabase";
 import AppShell from "./components/layout/AppShell";
 import LoginPage from "./pages/LoginPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
@@ -13,8 +14,43 @@ function Carregando() {
   );
 }
 
+// Aparece no lugar da tela em branco quando o site ainda não está recebendo
+// o endereço/chave do Supabase (variáveis de ambiente VITE_SUPABASE_URL e
+// VITE_SUPABASE_ANON_KEY faltando na Vercel).
+function ConfiguracaoFaltando() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-bg-light px-4">
+      <div className="w-full max-w-md bg-card-light rounded-2xl shadow-sm p-8">
+        <h1 className="titulo-secao text-xl text-olive mb-3">
+          Falta configurar o banco de dados
+        </h1>
+        <p className="text-sm text-ink-light/80 mb-3">
+          O site ainda não está recebendo o endereço do Supabase. Na Vercel,
+          vá em <strong>Settings → Environment Variables</strong> do projeto e
+          adicione duas variáveis:
+        </p>
+        <ul className="text-sm text-ink-light/80 list-disc list-inside mb-3 space-y-1">
+          <li>
+            <code className="numeros">VITE_SUPABASE_URL</code>
+          </li>
+          <li>
+            <code className="numeros">VITE_SUPABASE_ANON_KEY</code>
+          </li>
+        </ul>
+        <p className="text-sm text-ink-light/80">
+          Os valores ficam no Supabase, em{" "}
+          <strong>Project Settings → API</strong> ("Project URL" e "anon
+          public"). Depois de salvar, é preciso publicar de novo (Redeploy).
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const { carregando, usuario } = useAuth();
+
+  if (!supabaseConfigurado) return <ConfiguracaoFaltando />;
 
   if (carregando) return <Carregando />;
 

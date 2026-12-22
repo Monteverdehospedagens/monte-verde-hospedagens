@@ -50,14 +50,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    // 1) Verifica se já existe uma sessão salva (usuário continua logado)
-    supabase.auth.getSession().then(async ({ data }) => {
-      setSessao(data.session);
-      if (data.session?.user) {
-        await buscarPerfil(data.session.user.id);
-      }
-      setCarregando(false);
-    });
+    // 1) Verifica se já existe uma sessão salva (usuário continua logado).
+    // O .catch garante que a tela nunca fique "carregando" para sempre caso
+    // a conexão com o Supabase falhe por algum motivo.
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        setSessao(data.session);
+        if (data.session?.user) {
+          await buscarPerfil(data.session.user.id);
+        }
+      })
+      .catch((erro) => {
+        console.error("Erro ao verificar sessão:", erro);
+      })
+      .finally(() => {
+        setCarregando(false);
+      });
 
     // 2) Fica "escutando" mudanças de login/logout em tempo real
     const { data: assinatura } = supabase.auth.onAuthStateChange(
