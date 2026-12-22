@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 interface ItemMenu {
@@ -24,10 +24,15 @@ const ITENS: ItemMenu[] = [
 export default function AppShell({ children }: { children: ReactNode }) {
   const { perfil, sair } = useAuth();
   const navigate = useNavigate();
+  const local = useLocation();
 
   const itensVisiveis = ITENS.filter(
     (item) => !item.somenteAdmin || perfil?.papel === "admin"
   );
+
+  // O botão "+ Reserva" fica em quase todas as telas, menos onde não faz
+  // sentido criar uma reserva (login, mapeamento).
+  const mostrarBotaoReserva = !["/mapeamento", "/reservas"].includes(local.pathname);
 
   async function aoSair() {
     await sair();
@@ -72,6 +77,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       {/* Conteúdo da página */}
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
+
+      {/* Botão flutuante "+ Reserva", em quase todas as telas */}
+      {mostrarBotaoReserva && (
+        <Link
+          to="/reservas?nova=1"
+          className="fixed right-4 bottom-20 md:bottom-6 z-20 bg-gold text-olive-dark rounded-full shadow-lg px-4 py-3 text-sm font-medium flex items-center gap-1"
+        >
+          <span aria-hidden>＋</span> Reserva
+        </Link>
+      )}
 
       {/* Menu inferior (celular) */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card-light border-t border-black/10 flex overflow-x-auto">

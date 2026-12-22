@@ -1,0 +1,264 @@
+// Acesso aos dados de quartos, hóspedes e reservas (Supabase).
+import { supabase } from "./supabase";
+
+export type TipoQuarto = "diaria" | "mensal" | "kitnete";
+export type StatusQuarto = "ativo" | "manutencao" | "inativo";
+
+export interface Quarto {
+  id: string;
+  nome: string;
+  tipo: TipoQuarto;
+  capacidade: number;
+  precos: Record<string, number>;
+  semanal: number;
+  mensal: number;
+  limpeza: number;
+  status: StatusQuarto;
+  ordem: number;
+  obs: string | null;
+  ical_airbnb_url: string | null;
+  publicado_no_site: boolean;
+}
+
+export type CanalReserva =
+  | "Direto"
+  | "Airbnb"
+  | "Booking"
+  | "Indicação"
+  | "Empresa/convênio"
+  | "Site";
+
+export type StatusReserva =
+  | "pre_reserva"
+  | "confirmada"
+  | "hospedado"
+  | "finalizada"
+  | "cancelada";
+
+export type FormaPagamento = "Pix" | "Dinheiro" | "Cartão" | "Transferência" | "Repasse plataforma";
+
+export interface Reserva {
+  id: string;
+  quarto_id: string;
+  hospede_id: string | null;
+  hospede_nome: string;
+  whatsapp: string | null;
+  documento: string | null;
+  checkin: string;
+  checkout: string;
+  num_hospedes: number;
+  canal: CanalReserva;
+  valor: number;
+  valor_liquido: number;
+  comissao_pct: number;
+  desconto: number;
+  cobra_limpeza: boolean;
+  ajuste_manual: boolean;
+  calculo: string | null;
+  pagamento: "pendente" | "sinal" | "pago";
+  valor_pago: number;
+  data_pagamento: string | null;
+  forma: FormaPagamento | null;
+  status: StatusReserva;
+  motivo_cancelamento: string | null;
+  origem: string;
+  obs: string | null;
+  criado_em: string;
+}
+
+export async function listarQuartos(): Promise<Quarto[]> {
+  const { data, error } = await supabase.from("quartos").select("*").order("ordem");
+  if (error) throw error;
+  return (data || []) as Quarto[];
+}
+
+export async function salvarQuarto(quarto: Partial<Quarto> & { id?: string }): Promise<void> {
+  if (quarto.id) {
+    const { id, ...resto } = quarto;
+    const { error } = await supabase.from("quartos").update(resto).eq("id", id);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from("quartos").insert(quarto);
+    if (error) throw error;
+  }
+}
+
+export async function listarReservas(): Promise<Reserva[]> {
+  const { data, error } = await supabase
+    .from("reservas")
+    .select("*")
+    .order("checkin", { ascending: false });
+  if (error) throw error;
+  return (data || []) as Reserva[];
+}
+
+export async function buscarReserva(id: string): Promise<Reserva | null> {
+  const { data, error } = await supabase.from("reservas").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data as Reserva | null;
+}
+
+// Reservas (não canceladas) que se cruzam com um período — usado para saber
+// quais quartos estão livres e para pintar o calendário.
+export async function reservasNoPeriodo(
+  inicioISO: string,
+  fimISO: string
+): Promise<Pick<Reserva, "id" | "quarto_id" | "checkin" | "checkout" | "status" | "hospede_nome" | "canal" | "origem">[]> {
+  const { data, error } = await supabase
+    .from("reservas")
+    .select("id, quarto_id, checkin, checkout, status, hospede_nome, canal, origem")
+    .neq("status", "cancelada")
+    .lt("checkin", fimISO)
+    .gt("checkout", inicioISO);
+  if (error) throw error;
+  return data || [];
+}
+
+export function quartoDisponivel(
+  quartoId: string,
+  checkin: string,
+  checkout: string,
+  reservasExistentes: { quarto_id: string; checkin: string; checkout: string }[],
+  ignorarReservaId?: string,
+  idsParaIgnorar?: string[]
+): boolean {
+  return !reservasExistentes.some((r: any) => {
+    if (r.quarto_id !== quartoId) return false;
+    if (ignorarReservaId && r.id === ignorarReservaId) return false;
+    if (idsParaIgnorar && idsParaIgnorar.includes(r.id)) return false;
+    return r.checkin < checkout && r.checkout > checkin;
+  });
+}
+
+function somenteDigitos(txt: string | null | undefined): string {
+  return (txt || "").replace(/\D/g, "");
+}
+
+// Procura o hóspede por CPF, depois pelos últimos 9 dígitos do telefone,
+// depois pelo nome; se não achar, cria um cadastro novo e simples.
+export async function buscarOuCriarHospede(info: {
+  nome: string;
+  whatsapp?: string | null;
+  documento?: string | null;
+}): Promise<string> {
+  const documento = (info.documento || "").trim();
+  const ultimos9 = somenteDigitos(info.whatsapp).slice(-9);
+
+  if (documento) {
+    const { data } = await supabase.from("hospedes").select("id").eq("cpf", documento).maybeSingle();
+    if (data) return data.id as string;
+  }
+
+  if (ultimos9.length === 9) {
+    const { data } = await supabase.from("hospedes").select("id, whatsapp");
+    const encontrado = (data || []).find(
+      (h: any) => somenteDigitos(h.whatsapp).slice(-9) === ultimos9
+    );
+    if (encontrado) return encontrado.id as string;
+  }
+
+  if (info.nome && info.nome.trim()) {
+    const { data } = await supabase
+      .from("hospedes")
+      .select("id")
+      .ilike("nome", info.nome.trim())
+      .maybeSingle();
+    if (data) return data.id as string;
+  }
+
+  const { data: novo, error } = await supabase
+    .from("hospedes")
+    .insert({
+      nome: info.nome,
+      whatsapp: info.whatsapp || null,
+      cpf: documento || null,
+      origem: "reserva",
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return novo.id as string;
+}
+
+export interface DadosReserva {
+  quarto_id: string;
+  hospede_nome: string;
+  whatsapp: string | null;
+  documento: string | null;
+  checkin: string;
+  checkout: string;
+  num_hospedes: number;
+  canal: CanalReserva;
+  valor: number;
+  valor_liquido: number;
+  comissao_pct: number;
+  desconto: number;
+  cobra_limpeza: boolean;
+  ajuste_manual: boolean;
+  calculo: string | null;
+  pagamento: "pendente" | "sinal" | "pago";
+  valor_pago: number;
+  forma: FormaPagamento | null;
+  status: StatusReserva;
+  obs: string | null;
+}
+
+export async function criarReserva(dados: DadosReserva): Promise<void> {
+  const hospedeId = await buscarOuCriarHospede({
+    nome: dados.hospede_nome,
+    whatsapp: dados.whatsapp,
+    documento: dados.documento,
+  });
+  const { data: sessao } = await supabase.auth.getUser();
+  const { error } = await supabase.from("reservas").insert({
+    ...dados,
+    hospede_id: hospedeId,
+    criado_por: sessao.user?.id ?? null,
+    origem: "painel",
+  });
+  if (error) throw error;
+}
+
+export async function atualizarReserva(id: string, dados: Partial<DadosReserva>): Promise<void> {
+  const { error } = await supabase.from("reservas").update(dados).eq("id", id);
+  if (error) throw error;
+}
+
+export async function fazerCheckin(id: string): Promise<void> {
+  await atualizarReserva(id, { status: "hospedado" });
+}
+
+export async function fazerCheckout(id: string): Promise<void> {
+  await atualizarReserva(id, { status: "finalizada" });
+}
+
+export async function marcarComoPago(
+  id: string,
+  valorPago: number,
+  forma: FormaPagamento
+): Promise<void> {
+  const { error } = await supabase
+    .from("reservas")
+    .update({
+      pagamento: "pago",
+      valor_pago: valorPago,
+      data_pagamento: new Date().toISOString().slice(0, 10),
+      forma,
+    })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function cancelarReserva(id: string, motivo: string): Promise<void> {
+  const { error } = await supabase
+    .from("reservas")
+    .update({ status: "cancelada", motivo_cancelamento: motivo })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export function linkWhatsApp(telefone: string | null | undefined, mensagem: string): string {
+  const digitos = somenteDigitos(telefone);
+  const comDDI = digitos.length > 0 && digitos.length <= 11 ? `55${digitos}` : digitos;
+  return `https://wa.me/${comDDI}?text=${encodeURIComponent(mensagem)}`;
+}
