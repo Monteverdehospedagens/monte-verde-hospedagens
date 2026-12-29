@@ -12,8 +12,8 @@ const SECOES: Secao[] = [
   {
     titulo: "Como entrar no sistema",
     itens: [
-      "Desde a Etapa 6, o endereço principal do site (ex.: monte-verde-gestao.vercel.app) mostra o site público, que qualquer visitante vê sem precisar entrar com senha.",
-      "O seu painel (o que só a pousada usa) agora fica em .../admin — por exemplo monte-verde-gestao.vercel.app/admin. Atualize o atalho salvo na tela inicial do seu celular para esse endereço com /admin no final.",
+"Desde a Etapa 9, o endereço é o domínio próprio: monteverdehospedagens.com.br mostra o site público, que qualquer visitante vê sem precisar entrar com senha.",
+      "O seu painel (o que só a pousada usa) fica em monteverdehospedagens.com.br/admin. Se o atalho salvo na tela inicial do seu celular ainda aponta pro endereço antigo (monte-verde-gestao.vercel.app/admin), apague esse atalho e crie um novo com o endereço certo.",
       "Em /admin, digite o e-mail e a senha cadastrados.",
       "Se errar a senha, não tem problema: tente de novo com calma.",
     ],
@@ -127,8 +127,18 @@ const SECOES: Secao[] = [
       "GitHub (conta Monteverdehospedagens): é onde o código do sistema fica guardado, como um cofre. Entrar é feito com e-mail/senha ou 'Continuar com GitHub'.",
       "Vercel (projeto chamado 'monte-verde-gestao'): é quem pega o código do GitHub e publica o site, deixando ele no ar. Login também é 'Continuar com GitHub'.",
       "Supabase (projeto chamado 'Monte Verde Gestão'): é o banco de dados — onde ficam guardados reservas, hóspedes, financeiro etc. Login também é 'Continuar com GitHub'.",
-      "As três contas foram criadas com o login do GitHub da pousada, então entrar em qualquer uma delas usa a mesma conta.",
+      "Resend (resend.com): manda os e-mails de aviso pra você (pedido novo, resumo do dia). Login com o Google, usando monteverde487@gmail.com.",
+      "KingHost (revenda do domínio .com.br): onde o domínio monteverdehospedagens.com.br foi registrado e onde ficam as configurações de DNS dele, caso precise mexer de novo um dia.",
+      "As contas da GitHub, Vercel e Supabase foram criadas com o login do GitHub da pousada, então entrar em qualquer uma delas usa a mesma conta. Resend e KingHost têm login próprio.",
       "Se o site parecer 'travado' numa versão antiga depois de uma mudança, normalmente é só esperar 1 ou 2 minutos: a Vercel publica uma versão nova sozinha sempre que o código muda.",
+    ],
+  },
+  {
+    titulo: "Domínio próprio (Etapa 9)",
+    itens: [
+      "O site e o painel agora vivem em monteverdehospedagens.com.br (o painel em /admin), registrado na KingHost e apontado pra Vercel.",
+      "O endereço antigo (monte-verde-gestao.vercel.app) continua funcionando do mesmo jeito — é só um apelido a mais pro mesmo sistema — mas o oficial agora é o domínio próprio.",
+      "O domínio foi registrado por 2 anos. Perto do vencimento (22/12/2028), a KingHost avisa por e-mail pra renovar, pra não perder o endereço.",
     ],
   },
 ];
