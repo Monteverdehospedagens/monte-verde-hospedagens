@@ -66,6 +66,7 @@ export default async function handler(req: any, res: any) {
     "modelo_whatsapp_despedida",
     "modelo_whatsapp_recusa",
     "pousada_endereco",
+    "pousada_pix",
     "hora_checkin",
     "hora_checkout",
   ]);
@@ -84,6 +85,7 @@ export default async function handler(req: any, res: any) {
     hora_checkout: configs.get("hora_checkout") || "12:00",
     valor: formatarMoedaBR(Number(reserva.valor || 0)),
     endereco: configs.get("pousada_endereco") || "",
+    pix: configs.get("pousada_pix") || "",
   });
 
   // Instruções de check-in cadastradas no quarto (senha do cofre, Wi-Fi
