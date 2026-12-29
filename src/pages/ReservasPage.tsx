@@ -169,6 +169,11 @@ export default function ReservasPage() {
                   {RUTULOS_STATUS[r.status]}
                 </span>
               </div>
+              {r.hospede_nome === "Reserva Airbnb" && (
+                <p className="text-xs bg-gold/20 text-olive-dark rounded-full px-2 py-0.5 inline-block mb-1">
+                  Completar nome, hóspedes e valor
+                </p>
+              )}
               <p className="text-xs text-ink-light/60">
                 {mapaQuartos.get(r.quarto_id) || "Quarto"} · {formatarDataBR(r.checkin)} a{" "}
                 {formatarDataBR(r.checkout)}

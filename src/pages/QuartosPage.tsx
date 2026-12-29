@@ -36,6 +36,44 @@ export default function QuartosPage() {
   const [avisoFechado, setAvisoFechado] = useState(
     () => localStorage.getItem(RADIO_DISMISS_KEY) === "1"
   );
+  const [sincronizando, setSincronizando] = useState(false);
+  const [resultadoSync, setResultadoSync] = useState<string | null>(null);
+
+  async function sincronizarAirbnb() {
+    setSincronizando(true);
+    setResultadoSync(null);
+    try {
+      const { data: sessao } = await supabase.auth.getSession();
+      const token = sessao.session?.access_token;
+      const resposta = await fetch("/api/cron/sincronizar-airbnb", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const resumo = await resposta.json();
+      if (!resposta.ok) {
+        setResultadoSync(resumo.erro || "Não foi possível sincronizar agora.");
+        return;
+      }
+      const partes: string[] = [];
+      if (resumo.novas) partes.push(`${resumo.novas} nova(s)`);
+      if (resumo.atualizadas) partes.push(`${resumo.atualizadas} atualizada(s)`);
+      if (resumo.canceladas) partes.push(`${resumo.canceladas} cancelada(s) (sumiram do Airbnb)`);
+      if (resumo.conflitos) partes.push(`${resumo.conflitos} com conflito de data`);
+      let texto =
+        partes.length > 0
+          ? `Sincronizado: ${partes.join(", ")}.`
+          : resumo.quartosVerificados > 0
+          ? "Sincronizado: nenhuma mudança."
+          : "Nenhum quarto tem link do Airbnb cadastrado ainda.";
+      if (resumo.avisos?.length) texto += " Avisos: " + resumo.avisos.join(" ");
+      if (resumo.erros?.length) texto += " Erros: " + resumo.erros.join(" ");
+      setResultadoSync(texto);
+      await carregar();
+    } catch (e: any) {
+      setResultadoSync(e.message || "Não foi possível sincronizar agora.");
+    } finally {
+      setSincronizando(false);
+    }
+  }
 
   async function carregar() {
     setCarregando(true);
@@ -113,15 +151,30 @@ export default function QuartosPage() {
 
   return (
     <div className="p-4 md:p-6 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4 gap-2">
         <h1 className="titulo-secao text-2xl text-olive">Quartos</h1>
-        <button
-          onClick={() => abrirEdicao(novoFormulario())}
-          className="bg-gold text-olive-dark rounded-lg px-4 py-2 text-sm font-medium"
-        >
-          + Quarto
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={sincronizarAirbnb}
+            disabled={sincronizando}
+            className="bg-card-light border border-black/10 rounded-lg px-3 py-2 text-xs font-medium disabled:opacity-60"
+          >
+            {sincronizando ? "Sincronizando..." : "🔄 Sincronizar Airbnb"}
+          </button>
+          <button
+            onClick={() => abrirEdicao(novoFormulario())}
+            className="bg-gold text-olive-dark rounded-lg px-4 py-2 text-sm font-medium"
+          >
+            + Quarto
+          </button>
+        </div>
       </div>
+
+      {resultadoSync && (
+        <div className="bg-status-checkin/10 text-status-checkin rounded-xl p-3 mb-4 text-xs">
+          {resultadoSync}
+        </div>
+      )}
 
       {!avisoFechado && (
         <div className="bg-status-checkin/10 text-status-checkin rounded-xl p-4 mb-4 text-sm flex items-start justify-between gap-3">
@@ -333,6 +386,49 @@ export default function QuartosPage() {
               />
               <span className="text-xs text-ink-light/50">Aparecem como selinhos na página do quarto no site.</span>
             </label>
+
+            <label className="text-sm">
+              Link do calendário do Airbnb (importar)
+              <input
+                type="text"
+                value={editando.ical_airbnb_url || ""}
+                onChange={(e) => setEditando({ ...editando, ical_airbnb_url: e.target.value })}
+                placeholder="Cole aqui o link .ics do anúncio no Airbnb"
+                className="w-full mt-1 rounded-lg border border-black/10 px-3 py-2"
+              />
+              <span className="text-xs text-ink-light/50">
+                No Airbnb: Calendário → Disponibilidade → Conectar calendários → Exportar calendário.
+              </span>
+            </label>
+
+            {editando.id && (
+              <div className="text-sm bg-black/5 rounded-lg p-3">
+                <p className="mb-1">Link deste quarto pra colar no Airbnb (exportar):</p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={`${window.location.origin}/api/ical/${editando.id}.ics`}
+                    className="flex-1 rounded-lg border border-black/10 px-2 py-1.5 text-xs bg-white"
+                    onFocus={(e) => e.target.select()}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigator.clipboard.writeText(`${window.location.origin}/api/ical/${editando.id}.ics`)
+                    }
+                    className="text-xs bg-olive text-cream rounded-lg px-3 py-1.5 shrink-0"
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <p className="text-xs text-ink-light/50 mt-1">
+                  Cole esse link no Airbnb em "Importar calendário". Ele mostra só as datas ocupadas, sem nome nem
+                  valor do hóspede. O Airbnb só atualiza o calendário importado a cada ~3 horas — nesse intervalo
+                  existe um pequeno risco de reserva dupla.
+                </p>
+              </div>
+            )}
 
             <label className="text-sm">
               Observações

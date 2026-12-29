@@ -46,6 +46,18 @@ const SECOES: Secao[] = [
     ],
   },
   {
+    titulo: "Sincronização com o Airbnb (Etapa 7)",
+    itens: [
+      "Pra cada quarto que você também anuncia no Airbnb, abra o quarto em Quartos e cole o link do calendário do Airbnb no campo 'Link do calendário do Airbnb (importar)'. No Airbnb: Calendário → Disponibilidade → Conectar calendários → Exportar calendário.",
+      "No mesmo quarto (depois de salvo uma vez) aparece um link pra copiar e colar no Airbnb, em 'Importar calendário' — isso bloqueia lá as datas que você já vendeu direto ou pelo site, pra não dar reserva dupla.",
+      "As reservas que vêm do Airbnb chegam no seu painel com o nome 'Reserva Airbnb' e uma tag amarela 'Completar nome, hóspedes e valor' — o Airbnb só manda as datas, não manda nome nem valor. Abra a reserva e preencha o resto, igual você já faz com qualquer reserva.",
+      "Tem um botão '🔄 Sincronizar Airbnb' no topo da página Quartos — toque nele quando quiser forçar uma atualização na hora, em vez de esperar.",
+      "Fora isso, o sistema tenta sincronizar sozinho uma vez por dia (de madrugada). O ideal seria a cada 30 minutos, mas isso só é possível num plano pago da Vercel — por enquanto, use o botão de sincronizar quando precisar ter certeza.",
+      "O próprio Airbnb demora até umas 3 horas pra atualizar o calendário que você colou lá. Nesse intervalo existe um pequeno risco de alguém reservar o mesmo quarto nos dois lugares ao mesmo tempo — é raro, mas pode acontecer.",
+      "Pra isso tudo funcionar, duas 'senhas' novas precisam ser configuradas na Vercel (Settings → Environment Variables) — se aparecer erro ao sincronizar, é sinal de que falta configurar isso; me chama que eu te explico o passo a passo.",
+    ],
+  },
+  {
     titulo: "Como usar o Painel",
     itens: [
       "Use as setinhas (‹ ›) no topo para trocar de mês.",
