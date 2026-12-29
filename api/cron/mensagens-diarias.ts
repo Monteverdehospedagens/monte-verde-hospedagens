@@ -4,6 +4,7 @@
 // madrugada) pela Vercel Cron — ver nota no vercel.json sobre o plano
 // gratuito — ou pelo botão "Sincronizar Airbnb"... não, este daqui não tem
 // botão manual ainda: roda sozinho todo dia.
+import { avisarPousada } from "../_lib/avisosAdmin.js";
 import { criarClienteAdmin } from "../_lib/supabaseAdmin.js";
 import { buscarConfigs, enviarOuRegistrar, jaEnviada, preencherModelo } from "../_lib/whatsapp.js";
 
@@ -50,7 +51,7 @@ export default async function handler(req: any, res: any) {
 
   const { data: chegadasHoje, error: erroChegadas } = await supabase
     .from("reservas")
-    .select("id, hospede_nome, whatsapp, quarto_id, quartos(nome)")
+    .select("id, hospede_nome, whatsapp, quarto_id, quartos(nome, instrucoes_checkin)")
     .eq("checkin", hoje)
     .in("status", ["confirmada", "hospedado"]);
 
@@ -62,12 +63,19 @@ export default async function handler(req: any, res: any) {
     if (!reserva.whatsapp) continue;
     if (await jaEnviada(supabase, reserva.id as string, "chegada")) continue;
 
-    const texto = preencherModelo(configs.get("modelo_whatsapp_chegada") || "", {
+    let texto = preencherModelo(configs.get("modelo_whatsapp_chegada") || "", {
       nome: ((reserva.hospede_nome as string) || "").split(" ")[0] || "",
       quarto: ((reserva as any).quartos?.nome as string) || "quarto",
       hora_checkin: configs.get("hora_checkin") || "14:00",
       endereco: configs.get("pousada_endereco") || "",
     });
+
+    // Instruções de check-in cadastradas no quarto (senha do cofre, Wi-Fi
+    // etc.) — pedido da Brenda, pra não precisar mais mandar isso na mão.
+    const instrucoes = (((reserva as any).quartos?.instrucoes_checkin as string) || "").trim();
+    if (instrucoes) {
+      texto += `\n\n🔑 ${instrucoes}`;
+    }
 
     const resultado = await enviarOuRegistrar(supabase, {
       reservaId: reserva.id as string,
@@ -137,13 +145,11 @@ export default async function handler(req: any, res: any) {
       total_confirmadas: String(totalConfirmadas ?? 0),
     });
 
-    const resultadoResumo = await enviarOuRegistrar(supabase, {
-      reservaId: null,
+    await avisarPousada(supabase, {
       modelo: "resumo_diario",
-      telefone: configs.get("pousada_whatsapp") || "",
+      assunto: "🌞 Resumo do dia — Monte Verde Hospedagens",
       texto: textoResumo,
     });
-    if (resultadoResumo.erro) resumo.erros.push(`Resumo diário: ${resultadoResumo.erro}`);
   }
 
   res.status(200).json(resumo);

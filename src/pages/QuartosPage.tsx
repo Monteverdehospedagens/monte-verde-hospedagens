@@ -20,6 +20,7 @@ function novoFormulario(): FormularioQuarto {
     ordem: 0,
     obs: "",
     ical_airbnb_url: "",
+    instrucoes_checkin: "",
     publicado_no_site: false,
     fotos: [],
     comodidades: [],
@@ -429,6 +430,20 @@ export default function QuartosPage() {
                 </p>
               </div>
             )}
+
+            <label className="text-sm">
+              Instruções de check-in (vão no WhatsApp automático do dia da chegada)
+              <textarea
+                value={editando.instrucoes_checkin || ""}
+                onChange={(e) => setEditando({ ...editando, instrucoes_checkin: e.target.value })}
+                placeholder="Ex.: A chave está no cofre ao lado da porta, senha 1234. Wi-Fi: MonteVerde / senha pousada2026."
+                rows={3}
+                className="w-full mt-1 rounded-lg border border-black/10 px-3 py-2"
+              />
+              <span className="text-xs text-ink-light/50">
+                Some automaticamente junto com a mensagem de boas-vindas que o hóspede recebe no dia da chegada.
+              </span>
+            </label>
 
             <label className="text-sm">
               Observações

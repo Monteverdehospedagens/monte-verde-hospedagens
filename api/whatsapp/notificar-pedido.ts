@@ -5,8 +5,9 @@
 //
 // Sempre registra alguma coisa em "mensagens_whatsapp" — mesmo quando não dá
 // pra mandar o aviso — pra nunca ficar sem pista do que aconteceu.
+import { avisarPousada } from "../_lib/avisosAdmin.js";
 import { criarClienteAdmin } from "../_lib/supabaseAdmin.js";
-import { buscarConfigs, enviarOuRegistrar, formatarDataBR, preencherModelo } from "../_lib/whatsapp.js";
+import { buscarConfigs, formatarDataBR, preencherModelo } from "../_lib/whatsapp.js";
 
 export default async function handler(req: any, res: any) {
   if (req.method !== "POST") {
@@ -69,8 +70,7 @@ export default async function handler(req: any, res: any) {
     return;
   }
 
-  const configs = await buscarConfigs(admin, ["pousada_whatsapp", "modelo_whatsapp_aviso_novo_pedido"]);
-  const whatsappPousada = configs.get("pousada_whatsapp") || "";
+  const configs = await buscarConfigs(admin, ["modelo_whatsapp_aviso_novo_pedido"]);
   const modelo =
     configs.get("modelo_whatsapp_aviso_novo_pedido") ||
     "🔔 Novo pedido de reserva pelo site!\n{nome} pediu {quarto} de {checkin} a {checkout} ({hospedes} hóspede(s)).\nEntre no painel para confirmar.";
@@ -84,12 +84,12 @@ export default async function handler(req: any, res: any) {
     hospedes: String(reserva.num_hospedes ?? 1),
   });
 
-  const resultado = await enviarOuRegistrar(admin, {
+  await avisarPousada(admin, {
     reservaId: reserva.id as string,
     modelo: "aviso_novo_pedido",
-    telefone: whatsappPousada,
+    assunto: `🔔 Novo pedido de reserva — ${quartoNome}`,
     texto,
   });
 
-  res.status(200).json({ ok: true, enviado: resultado.enviado });
+  res.status(200).json({ ok: true });
 }

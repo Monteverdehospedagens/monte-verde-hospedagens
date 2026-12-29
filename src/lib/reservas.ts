@@ -20,6 +20,7 @@ export interface Quarto {
   obs: string | null;
   ical_airbnb_url: string | null;
   publicado_no_site: boolean;
+  instrucoes_checkin: string | null;
 }
 
 export type CanalReserva =

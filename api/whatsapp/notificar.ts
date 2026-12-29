@@ -41,7 +41,9 @@ export default async function handler(req: any, res: any) {
 
   const { data: reserva } = await admin
     .from("reservas")
-    .select("id, hospede_nome, whatsapp, checkin, checkout, num_hospedes, valor, status, quarto_id, quartos(nome)")
+    .select(
+      "id, hospede_nome, whatsapp, checkin, checkout, num_hospedes, valor, status, quarto_id, quartos(nome, instrucoes_checkin)"
+    )
     .eq("id", reservaId)
     .maybeSingle();
 
@@ -66,7 +68,7 @@ export default async function handler(req: any, res: any) {
   const quartoNome = ((reserva as any).quartos?.nome as string) || "quarto";
   const nomeCompleto = (reserva.hospede_nome as string) || "";
 
-  const texto = preencherModelo(configs.get(`modelo_whatsapp_${modelo}`) || "", {
+  let texto = preencherModelo(configs.get(`modelo_whatsapp_${modelo}`) || "", {
     nome: nomeCompleto.split(" ")[0] || "",
     nome_completo: nomeCompleto,
     quarto: quartoNome,
@@ -78,6 +80,15 @@ export default async function handler(req: any, res: any) {
     valor: formatarMoedaBR(Number(reserva.valor || 0)),
     endereco: configs.get("pousada_endereco") || "",
   });
+
+  // Instruções de check-in cadastradas no quarto (senha do cofre, Wi-Fi
+  // etc.) — só entram na mensagem do dia da chegada.
+  if (modelo === "chegada") {
+    const instrucoes = (((reserva as any).quartos?.instrucoes_checkin as string) || "").trim();
+    if (instrucoes) {
+      texto += `\n\n🔑 ${instrucoes}`;
+    }
+  }
 
   const resultado = await enviarOuRegistrar(admin, {
     reservaId: reserva.id as string,
