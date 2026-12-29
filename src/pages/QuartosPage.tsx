@@ -30,6 +30,7 @@ export default function QuartosPage() {
   const [quartos, setQuartos] = useState<Quarto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [editando, setEditando] = useState<FormularioQuarto | null>(null);
+  const [comodidadesTexto, setComodidadesTexto] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [avisoFechado, setAvisoFechado] = useState(
@@ -57,6 +58,11 @@ export default function QuartosPage() {
       supabase.removeChannel(canal);
     };
   }, []);
+
+  function abrirEdicao(form: FormularioQuarto) {
+    setEditando(form);
+    setComodidadesTexto((form.comodidades || []).join(", "));
+  }
 
   function fecharAviso() {
     localStorage.setItem(RADIO_DISMISS_KEY, "1");
@@ -91,7 +97,11 @@ export default function QuartosPage() {
     setSalvando(true);
     setErro(null);
     try {
-      await salvarQuarto(editando);
+      const comodidades = comodidadesTexto
+        .split(",")
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+      await salvarQuarto({ ...editando, comodidades });
       setEditando(null);
       await carregar();
     } catch (e: any) {
@@ -106,7 +116,7 @@ export default function QuartosPage() {
       <div className="flex items-center justify-between mb-4">
         <h1 className="titulo-secao text-2xl text-olive">Quartos</h1>
         <button
-          onClick={() => setEditando(novoFormulario())}
+          onClick={() => abrirEdicao(novoFormulario())}
           className="bg-gold text-olive-dark rounded-lg px-4 py-2 text-sm font-medium"
         >
           + Quarto
@@ -138,7 +148,7 @@ export default function QuartosPage() {
           {quartos.map((q) => (
             <button
               key={q.id}
-              onClick={() => setEditando(q)}
+              onClick={() => abrirEdicao(q)}
               className="text-left bg-card-light rounded-xl p-4 border border-black/5 flex items-center justify-between"
             >
               <div>
@@ -316,16 +326,8 @@ export default function QuartosPage() {
               Comodidades (separadas por vírgula)
               <input
                 type="text"
-                value={(editando.comodidades || []).join(", ")}
-                onChange={(e) =>
-                  setEditando({
-                    ...editando,
-                    comodidades: e.target.value
-                      .split(",")
-                      .map((item) => item.trim())
-                      .filter((item) => item.length > 0),
-                  })
-                }
+                value={comodidadesTexto}
+                onChange={(e) => setComodidadesTexto(e.target.value)}
                 placeholder="Ex.: Wi-Fi, Ar-condicionado, Frigobar"
                 className="w-full mt-1 rounded-lg border border-black/10 px-3 py-2"
               />
