@@ -58,6 +58,18 @@ const SECOES: Secao[] = [
     ],
   },
   {
+    titulo: "WhatsApp automático (Etapa 8)",
+    itens: [
+      "Quando um hóspede pede uma reserva pelo site, você recebe um aviso no seu WhatsApp na hora, pra poder confirmar rápido (a pré-reserva segura a data por 24 horas).",
+      "Quando você toca em 'Confirmar pré-reserva' em Reservas, aparece uma telinha com a mensagem de confirmação pronta e um botão 'Abrir no WhatsApp' pra mandar pro hóspede.",
+      "No dia da chegada do hóspede, ele recebe sozinho uma mensagem de boas-vindas com o horário do check-in. No dia da saída, recebe uma mensagem de agradecimento lembrando de deixar a chave. Essas duas rodam sozinhas, de manhã, sem você precisar fazer nada.",
+      "Hoje esse envio automático (chegada e saída) só funciona se o sistema já tiver o 'WhatsApp' do hóspede cadastrado na reserva — por isso é importante sempre preencher esse campo.",
+      "Enquanto a pousada não tiver uma conta própria na API do WhatsApp (da Meta ou da Z-API), o sistema sempre deixa pronto o botão 'Abrir no WhatsApp' como alternativa manual — nada fica travado por causa disso.",
+      "Se um dia você quiser deixar tudo 100% automático (sem precisar abrir o WhatsApp manualmente nunca), é só criar essa conta na Meta ou na Z-API e me chamar — eu te explico onde colar as chaves na Vercel.",
+      "Os textos das mensagens (confirmação, chegada, despedida e aviso de novo pedido) ficam guardados no sistema e dá pra eu ajustar a hora que você quiser, é só pedir.",
+    ],
+  },
+  {
     titulo: "Como usar o Painel",
     itens: [
       "Use as setinhas (‹ ›) no topo para trocar de mês.",

@@ -103,6 +103,22 @@ export async function pedirPreReserva(pedido: PedidoPreReserva): Promise<string>
   return data as string;
 }
 
+// Avisa a pousada por WhatsApp que chegou um pedido novo (seção 9 do
+// prompt). Nunca deve travar o pedido do hóspede: se falhar (sem internet,
+// API ainda não configurada etc.), o pedido de reserva já foi salvo mesmo
+// assim — só não chega o aviso.
+export async function notificarNovoPedido(reservaId: string): Promise<void> {
+  try {
+    await fetch("/api/whatsapp/notificar-pedido", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reservaId }),
+    });
+  } catch {
+    // Silencioso de propósito — ver comentário acima.
+  }
+}
+
 export interface FichaHospedeSite {
   nome: string;
   cpf: string;

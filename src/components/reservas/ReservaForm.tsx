@@ -12,6 +12,7 @@ import {
   linkWhatsApp,
   listarQuartos,
   marcarComoPago,
+  notificarWhatsApp,
   quartoDisponivel,
   reservasNoPeriodo,
   sincronizarLancamentoReserva,
@@ -274,7 +275,23 @@ export default function ReservaForm({
     if (!reservaId) return;
     setSalvando(true);
     try {
-      if (acao === "confirmar") await confirmarPreReserva(reservaId);
+      if (acao === "confirmar") {
+        await confirmarPreReserva(reservaId);
+        aoSalvar();
+        // Avisa o hóspede pelo WhatsApp que a reserva foi confirmada (seção
+        // 9 do prompt). Se não der certo (sem internet, API ainda não
+        // configurada etc.), a confirmação em si já foi salva — só não
+        // mostra a telinha de WhatsApp, pra não travar o uso do painel.
+        try {
+          const resultado = await notificarWhatsApp(reservaId, "confirmacao");
+          setConfirmacao({ whatsapp: whatsapp.trim() || null, mensagem: resultado.texto });
+          setSalvando(false);
+          return;
+        } catch {
+          aoFechar();
+          return;
+        }
+      }
       if (acao === "checkin") await fazerCheckin(reservaId);
       if (acao === "checkout") await fazerCheckout(reservaId);
       if (acao === "pago") {

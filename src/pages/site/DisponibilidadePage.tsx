@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import SiteLayout from "./SiteLayout";
-import { buscarQuartosDisponiveis, pedirPreReserva } from "../../lib/sitePublico";
+import { buscarQuartosDisponiveis, notificarNovoPedido, pedirPreReserva } from "../../lib/sitePublico";
 import { calcularValorReserva, type ResultadoCalculo } from "../../lib/calculoReserva";
 import type { Quarto } from "../../lib/reservas";
 import { formatarMoeda, hojeISO } from "../../lib/datas";
@@ -201,7 +201,7 @@ function FormularioPedido({
     setErro(null);
     setEnviando(true);
     try {
-      await pedirPreReserva({
+      const novaReservaId = await pedirPreReserva({
         quartoId: resultado.quarto.id,
         checkin,
         checkout,
@@ -216,6 +216,7 @@ function FormularioPedido({
         consentimento,
       });
       setSucesso(true);
+      void notificarNovoPedido(novaReservaId);
     } catch (e2) {
       setErro(e2 instanceof Error ? e2.message : "Não foi possível enviar o pedido.");
     } finally {

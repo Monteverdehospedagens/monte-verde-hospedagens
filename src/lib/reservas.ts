@@ -336,3 +336,31 @@ export function linkWhatsApp(telefone: string | null | undefined, mensagem: stri
   const comDDI = digitos.length > 0 && digitos.length <= 11 ? `55${digitos}` : digitos;
   return `https://wa.me/${comDDI}?text=${encodeURIComponent(mensagem)}`;
 }
+
+export interface ResultadoNotificacaoWhatsApp {
+  enviado: boolean;
+  link: string;
+  texto: string;
+}
+
+// Pede pro servidor montar a mensagem (seção 9 do prompt) e, se já tiver a
+// API do WhatsApp configurada na Vercel, enviar automaticamente. Sempre
+// devolve também o link "Abrir no WhatsApp", pra funcionar mesmo sem API.
+export async function notificarWhatsApp(
+  reservaId: string,
+  modelo: "confirmacao" | "chegada" | "despedida"
+): Promise<ResultadoNotificacaoWhatsApp> {
+  const { data: sessao } = await supabase.auth.getSession();
+  const token = sessao.session?.access_token;
+  const resposta = await fetch("/api/whatsapp/notificar", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ reservaId, modelo }),
+  });
+  const corpo = await resposta.json();
+  if (!resposta.ok) throw new Error(corpo.erro || "Não foi possível preparar a mensagem de WhatsApp.");
+  return corpo as ResultadoNotificacaoWhatsApp;
+}
