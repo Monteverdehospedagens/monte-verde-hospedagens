@@ -186,6 +186,14 @@ export default function ReservasPage() {
                   <p className="text-xs text-ink-light/60 truncate">{m.texto}</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
+                  {m.reserva_id && (
+                    <button
+                      onClick={() => setFormAberto({ reservaId: m.reserva_id as string })}
+                      className="bg-olive text-cream rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap"
+                    >
+                      Ver reserva
+                    </button>
+                  )}
                   {m.destinatario && (
                     <a
                       href={linkWhatsApp(m.destinatario, m.texto)}
