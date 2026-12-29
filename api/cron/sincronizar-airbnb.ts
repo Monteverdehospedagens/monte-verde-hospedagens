@@ -9,8 +9,8 @@
 //    plano gratuito), que manda "Authorization: Bearer <CRON_SECRET>".
 // 2) Pelo botão "Sincronizar agora" no painel, mandando o token de login
 //    de quem está logado (conferido direto no Supabase).
-import { criarClienteAdmin } from "../_lib/supabaseAdmin";
-import { lerEventosICS } from "../_lib/ical";
+import { criarClienteAdmin } from "../_lib/supabaseAdmin.js";
+import { lerEventosICS } from "../_lib/ical.js";
 
 async function autorizado(req: any, supabase: ReturnType<typeof criarClienteAdmin>): Promise<boolean> {
   const cabecalho = req.headers.authorization || req.headers.Authorization || "";

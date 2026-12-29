@@ -2,8 +2,8 @@
 // link público https://<domínio>/api/ical/<quarto>.ics com as reservas
 // do painel e do site (sem dados pessoais, só 'Reservado')". Esse link é
 // colado no Airbnb em "Importar calendário".
-import { criarClienteAdmin } from "../_lib/supabaseAdmin";
-import { gerarICS, type EventoICS } from "../_lib/ical";
+import { criarClienteAdmin } from "../_lib/supabaseAdmin.js";
+import { gerarICS, type EventoICS } from "../_lib/ical.js";
 
 export default async function handler(req: any, res: any) {
   try {
