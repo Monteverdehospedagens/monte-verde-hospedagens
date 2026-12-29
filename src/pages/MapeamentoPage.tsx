@@ -60,13 +60,12 @@ const SECOES: Secao[] = [
   {
     titulo: "WhatsApp automático (Etapa 8)",
     itens: [
-      "Quando um hóspede pede uma reserva pelo site, você recebe um aviso no seu WhatsApp na hora, pra poder confirmar rápido (a pré-reserva segura a data por 24 horas).",
-      "Quando você toca em 'Confirmar pré-reserva' em Reservas, aparece uma telinha com a mensagem de confirmação pronta e um botão 'Abrir no WhatsApp' pra mandar pro hóspede.",
-      "No dia da chegada do hóspede, ele recebe sozinho uma mensagem de boas-vindas com o horário do check-in. No dia da saída, recebe uma mensagem de agradecimento lembrando de deixar a chave. Essas duas rodam sozinhas, de manhã, sem você precisar fazer nada.",
-      "Hoje esse envio automático (chegada e saída) só funciona se o sistema já tiver o 'WhatsApp' do hóspede cadastrado na reserva — por isso é importante sempre preencher esse campo.",
-      "Enquanto a pousada não tiver uma conta própria na API do WhatsApp (da Meta ou da Z-API), o sistema sempre deixa pronto o botão 'Abrir no WhatsApp' como alternativa manual — nada fica travado por causa disso.",
-      "Se um dia você quiser deixar tudo 100% automático (sem precisar abrir o WhatsApp manualmente nunca), é só criar essa conta na Meta ou na Z-API e me chamar — eu te explico onde colar as chaves na Vercel.",
-      "Os textos das mensagens (confirmação, chegada, despedida e aviso de novo pedido) ficam guardados no sistema e dá pra eu ajustar a hora que você quiser, é só pedir.",
+      "O sistema prepara sozinho 4 mensagens: confirmação da reserva, aviso pra você quando chega um pedido novo pelo site, boas-vindas no dia da chegada e agradecimento no dia da saída (lembrando de deixar a chave).",
+      "Quando você toca em 'Confirmar pré-reserva' em Reservas, já aparece na hora uma telinha com a mensagem pronta e um botão 'Abrir no WhatsApp' pra mandar pro hóspede.",
+      "As outras três (novo pedido, chegada e despedida) aparecem numa caixinha '📨 Mensagens de WhatsApp pra enviar' no topo da página Reservas, assim que forem geradas — cada uma com um botão 'Abrir' (já leva pro WhatsApp com o texto pronto) e um ✓ pra marcar como enviada e tirar da lista.",
+      "Chegada e despedida são checadas uma vez por dia, de manhã — por isso só funcionam se o campo 'WhatsApp' do hóspede estiver preenchido na reserva.",
+      "Se um dia você quiser que essas mensagens saiam sozinhas, sem precisar abrir e mandar na mão, dá pra conectar uma conta de verdade na API do WhatsApp (da Meta ou da Z-API) — me chama que eu te explico o passo a passo de criar a conta e colar as chaves na Vercel.",
+      "Os textos de cada mensagem ficam guardados no sistema (tabela de configurações) e dá pra eu ajustar a hora que você quiser, é só pedir.",
     ],
   },
   {

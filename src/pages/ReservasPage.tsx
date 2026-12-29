@@ -2,8 +2,25 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ReservaForm from "../components/reservas/ReservaForm";
 import { formatarDataBR, formatarMoeda } from "../lib/datas";
-import { cancelarPreReservasExpiradas, listarQuartos, listarReservas, type Quarto, type Reserva } from "../lib/reservas";
+import {
+  cancelarPreReservasExpiradas,
+  linkWhatsApp,
+  listarMensagensPendentes,
+  listarQuartos,
+  listarReservas,
+  marcarMensagemEnviada,
+  type MensagemWhatsApp,
+  type Quarto,
+  type Reserva,
+} from "../lib/reservas";
 import { supabase } from "../lib/supabase";
+
+const NOMES_MODELO: Record<string, string> = {
+  confirmacao: "Confirmação de reserva",
+  chegada: "Boas-vindas (dia da chegada)",
+  despedida: "Agradecimento (dia da saída)",
+  aviso_novo_pedido: "Novo pedido pelo site",
+};
 
 type Aba = "proximas" | "hospedados" | "concluidas" | "canceladas" | "todas";
 
@@ -45,6 +62,7 @@ export default function ReservasPage() {
     hospedeNomeInicial?: string;
     whatsappInicial?: string;
   } | null>(null);
+  const [mensagensPendentes, setMensagensPendentes] = useState<MensagemWhatsApp[]>([]);
 
   const mapaQuartos = useMemo(() => {
     const mapa = new Map<string, string>();
@@ -64,14 +82,39 @@ export default function ReservasPage() {
     }
   }
 
+  async function carregarMensagensPendentes() {
+    try {
+      setMensagensPendentes(await listarMensagensPendentes());
+    } catch {
+      // Se não conseguir carregar, só não mostra o aviso — não trava a página.
+    }
+  }
+
+  async function aoMarcarMensagemEnviada(id: string) {
+    setMensagensPendentes((lista) => lista.filter((m) => m.id !== id));
+    try {
+      await marcarMensagemEnviada(id);
+    } catch {
+      carregarMensagensPendentes();
+    }
+  }
+
   useEffect(() => {
     carregar();
+    carregarMensagensPendentes();
     const canal = supabase
       .channel("reservas-mudancas")
       .on("postgres_changes", { event: "*", schema: "public", table: "reservas" }, () => carregar())
       .subscribe();
+    const canalMensagens = supabase
+      .channel("mensagens-whatsapp-mudancas")
+      .on("postgres_changes", { event: "*", schema: "public", table: "mensagens_whatsapp" }, () =>
+        carregarMensagensPendentes()
+      )
+      .subscribe();
     return () => {
       supabase.removeChannel(canal);
+      supabase.removeChannel(canalMensagens);
     };
   }, []);
 
@@ -128,6 +171,43 @@ export default function ReservasPage() {
           + Reserva
         </button>
       </div>
+
+      {mensagensPendentes.length > 0 && (
+        <div className="bg-gold/10 border border-gold/30 rounded-xl p-3 mb-4">
+          <p className="text-xs font-medium text-olive-dark mb-2">
+            📨 Mensagens de WhatsApp pra enviar ({mensagensPendentes.length})
+          </p>
+          <div className="grid gap-2">
+            {mensagensPendentes.map((m) => (
+              <div key={m.id} className="bg-white/70 rounded-lg p-2.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-ink-light">{NOMES_MODELO[m.modelo] || m.modelo}</p>
+                  <p className="text-xs text-ink-light/60 truncate">{m.texto}</p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {m.destinatario && (
+                    <a
+                      href={linkWhatsApp(m.destinatario, m.texto)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="bg-status-disponivel text-white rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap"
+                    >
+                      Abrir
+                    </a>
+                  )}
+                  <button
+                    onClick={() => aoMarcarMensagemEnviada(m.id)}
+                    title="Marcar como enviada"
+                    className="bg-black/5 text-ink-light/60 rounded-lg px-2 py-1.5 text-xs"
+                  >
+                    ✓
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <input
         type="text"

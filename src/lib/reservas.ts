@@ -337,6 +337,39 @@ export function linkWhatsApp(telefone: string | null | undefined, mensagem: stri
   return `https://wa.me/${comDDI}?text=${encodeURIComponent(mensagem)}`;
 }
 
+export interface MensagemWhatsApp {
+  id: string;
+  reserva_id: string | null;
+  modelo: string;
+  destinatario: string | null;
+  texto: string;
+  status: "pendente" | "enviado" | "erro" | "manual";
+  criado_em: string;
+}
+
+// Mensagens que o sistema preparou (chegada, despedida, aviso de novo
+// pedido...) mas que ainda não têm uma API do WhatsApp configurada pra
+// mandar sozinho — aparecem aqui pra você abrir manualmente e não perder
+// nenhuma (seção 9 do prompt).
+export async function listarMensagensPendentes(): Promise<MensagemWhatsApp[]> {
+  const { data, error } = await supabase
+    .from("mensagens_whatsapp")
+    .select("id, reserva_id, modelo, destinatario, texto, status, criado_em")
+    .eq("status", "manual")
+    .order("criado_em", { ascending: false })
+    .limit(15);
+  if (error) throw error;
+  return (data || []) as MensagemWhatsApp[];
+}
+
+export async function marcarMensagemEnviada(id: string): Promise<void> {
+  const { error } = await supabase
+    .from("mensagens_whatsapp")
+    .update({ status: "enviado", enviado_em: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
 export interface ResultadoNotificacaoWhatsApp {
   enviado: boolean;
   link: string;

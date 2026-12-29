@@ -31,6 +31,14 @@ create policy "mensagens_whatsapp_select_logado" on public.mensagens_whatsapp
   for select to authenticated
   using (true);
 
+-- Quem está logado pode marcar uma mensagem como "já enviei manualmente"
+-- (botão "Marquei como enviada" no painel, pra sumir da lista de pendentes).
+drop policy if exists "mensagens_whatsapp_update_logado" on public.mensagens_whatsapp;
+create policy "mensagens_whatsapp_update_logado" on public.mensagens_whatsapp
+  for update to authenticated
+  using (true)
+  with check (true);
+
 do $$
 begin
   if not exists (
