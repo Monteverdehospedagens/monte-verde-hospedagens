@@ -21,6 +21,7 @@ const NOMES_MODELO: Record<string, string> = {
   despedida: "Agradecimento (dia da saída)",
   aviso_novo_pedido: "Novo pedido pelo site",
   resumo_diario: "Resumo do dia (chegadas e saídas)",
+  recusa: "Aviso de pedido recusado",
 };
 
 type Aba = "proximas" | "hospedados" | "concluidas" | "canceladas" | "todas";
@@ -204,13 +205,15 @@ export default function ReservasPage() {
                       Abrir
                     </a>
                   )}
-                  <button
-                    onClick={() => aoMarcarMensagemEnviada(m.id)}
-                    title="Marcar como enviada"
-                    className="bg-black/5 text-ink-light/60 rounded-lg px-2 py-1.5 text-xs"
-                  >
-                    ✓
-                  </button>
+                  {m.modelo !== "aviso_novo_pedido" && (
+                    <button
+                      onClick={() => aoMarcarMensagemEnviada(m.id)}
+                      title="Marcar como enviada"
+                      className="bg-black/5 text-ink-light/60 rounded-lg px-2 py-1.5 text-xs"
+                    >
+                      ✓
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

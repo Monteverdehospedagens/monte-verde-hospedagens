@@ -5,7 +5,7 @@
 import { criarClienteAdmin } from "../_lib/supabaseAdmin.js";
 import { buscarConfigs, enviarOuRegistrar, formatarDataBR, formatarMoedaBR, preencherModelo } from "../_lib/whatsapp.js";
 
-const MODELOS_PERMITIDOS = new Set(["confirmacao", "chegada", "despedida"]);
+const MODELOS_PERMITIDOS = new Set(["confirmacao", "chegada", "despedida", "recusa"]);
 
 export default async function handler(req: any, res: any) {
   if (req.method !== "POST") {
@@ -55,11 +55,16 @@ export default async function handler(req: any, res: any) {
     res.status(400).json({ erro: "Essa reserva ainda não está confirmada." });
     return;
   }
+  if (modelo === "recusa" && reserva.status !== "cancelada") {
+    res.status(400).json({ erro: "Essa reserva não está cancelada." });
+    return;
+  }
 
   const configs = await buscarConfigs(admin, [
     "modelo_whatsapp_confirmacao",
     "modelo_whatsapp_chegada",
     "modelo_whatsapp_despedida",
+    "modelo_whatsapp_recusa",
     "pousada_endereco",
     "hora_checkin",
     "hora_checkout",

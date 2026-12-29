@@ -355,12 +355,31 @@ export interface MensagemWhatsApp {
 export async function listarMensagensPendentes(): Promise<MensagemWhatsApp[]> {
   const { data, error } = await supabase
     .from("mensagens_whatsapp")
-    .select("id, reserva_id, modelo, destinatario, texto, status, criado_em")
+    .select("id, reserva_id, modelo, destinatario, texto, status, criado_em, reservas(status)")
     .eq("status", "manual")
     .order("criado_em", { ascending: false })
     .limit(15);
   if (error) throw error;
-  return (data || []) as MensagemWhatsApp[];
+  return ((data || []) as any[])
+    .filter((m) => {
+      // O aviso de "novo pedido" é um lembrete de que uma pré-reserva
+      // precisa de uma decisão (confirmar ou recusar). Depois que ela for
+      // decidida (deixar de ser "pre_reserva"), o aviso não serve mais de
+      // nada — some sozinho, sem precisar marcar como enviado na mão.
+      if (m.modelo === "aviso_novo_pedido") {
+        return m.reservas?.status === "pre_reserva";
+      }
+      return true;
+    })
+    .map((m) => ({
+      id: m.id,
+      reserva_id: m.reserva_id,
+      modelo: m.modelo,
+      destinatario: m.destinatario,
+      texto: m.texto,
+      status: m.status,
+      criado_em: m.criado_em,
+    })) as MensagemWhatsApp[];
 }
 
 export async function marcarMensagemEnviada(id: string): Promise<void> {
@@ -382,7 +401,7 @@ export interface ResultadoNotificacaoWhatsApp {
 // devolve também o link "Abrir no WhatsApp", pra funcionar mesmo sem API.
 export async function notificarWhatsApp(
   reservaId: string,
-  modelo: "confirmacao" | "chegada" | "despedida"
+  modelo: "confirmacao" | "chegada" | "despedida" | "recusa"
 ): Promise<ResultadoNotificacaoWhatsApp> {
   const { data: sessao } = await supabase.auth.getSession();
   const token = sessao.session?.access_token;

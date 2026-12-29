@@ -52,9 +52,11 @@ export default function ReservaForm({
     { id: string; quarto_id: string; checkin: string; checkout: string }[]
   >([]);
   const [reservaOriginal, setReservaOriginal] = useState<Reserva | null>(null);
-  const [confirmacao, setConfirmacao] = useState<{ whatsapp: string | null; mensagem: string } | null>(
-    null
-  );
+  const [confirmacao, setConfirmacao] = useState<{
+    whatsapp: string | null;
+    mensagem: string;
+    tipo?: "recusa";
+  } | null>(null);
 
   const [quartoId, setQuartoId] = useState(quartoIdInicial || "");
   const [hospedeNome, setHospedeNome] = useState(hospedeNomeInicial || "");
@@ -253,6 +255,11 @@ export default function ReservaForm({
     if (motivo === null) return;
     setSalvando(true);
     try {
+      // Pedido vindo do site, ainda não confirmado: ao recusar, o hóspede
+      // avisou um pedido e merece uma resposta — não pode ficar sem
+      // retorno nenhum.
+      const avisarRecusa = reservaOriginal?.origem === "site" && reservaOriginal?.status === "pre_reserva";
+
       await cancelarReserva(reservaId, motivo);
       await sincronizarLancamentoReserva({
         reservaId,
@@ -263,6 +270,18 @@ export default function ReservaForm({
         temPagamento: false,
       });
       aoSalvar();
+
+      if (avisarRecusa) {
+        try {
+          const resultado = await notificarWhatsApp(reservaId, "recusa");
+          setConfirmacao({ whatsapp: whatsapp.trim() || null, mensagem: resultado.texto, tipo: "recusa" });
+          setSalvando(false);
+          return;
+        } catch {
+          aoFechar();
+          return;
+        }
+      }
       aoFechar();
     } catch (e: any) {
       setErro(e.message || "Não foi possível cancelar.");
@@ -318,8 +337,10 @@ export default function ReservaForm({
     return (
       <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
         <div className="bg-card-light rounded-2xl p-6 max-w-sm w-full text-center">
-          <p className="text-3xl mb-2">✅</p>
-          <h2 className="titulo-secao text-lg text-olive mb-2">Reserva salva!</h2>
+          <p className="text-3xl mb-2">{confirmacao.tipo === "recusa" ? "🚫" : "✅"}</p>
+          <h2 className="titulo-secao text-lg text-olive mb-2">
+            {confirmacao.tipo === "recusa" ? "Pedido recusado." : "Reserva salva!"}
+          </h2>
           <p className="text-sm text-ink-light/70 mb-4">
             Quer avisar o hóspede agora pelo WhatsApp?
           </p>
