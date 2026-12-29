@@ -1,12 +1,12 @@
 // Mensagens automáticas do dia (seção 9 do prompt, pedido da Brenda): no
-// dia da chegada, boas-vindas com instruções de check-in; no dia da saída,
-// agradecimento com instruções da chave. Roda uma vez por dia (de
+// dia da chegada, boas-vindas com instruções de check-in; na véspera da
+// chegada, lembrete de pagamento pendente com a chave Pix; no dia da
+// saída, agradecimento com instruções da chave. Roda uma vez por dia (de
 // madrugada) pela Vercel Cron — ver nota no vercel.json sobre o plano
-// gratuito — ou pelo botão "Sincronizar Airbnb"... não, este daqui não tem
-// botão manual ainda: roda sozinho todo dia.
+// gratuito. Roda sozinho todo dia, sem botão manual.
 import { avisarPousada } from "../_lib/avisosAdmin.js";
 import { criarClienteAdmin } from "../_lib/supabaseAdmin.js";
-import { buscarConfigs, enviarOuRegistrar, jaEnviada, preencherModelo } from "../_lib/whatsapp.js";
+import { buscarConfigs, enviarOuRegistrar, formatarDataBR, jaEnviada, preencherModelo } from "../_lib/whatsapp.js";
 
 async function autorizado(req: any, supabase: ReturnType<typeof criarClienteAdmin>): Promise<boolean> {
   const cabecalho = req.headers.authorization || req.headers.Authorization || "";
@@ -38,14 +38,17 @@ export default async function handler(req: any, res: any) {
   }
 
   const hoje = new Date().toISOString().slice(0, 10);
-  const resumo = { chegadas: 0, despedidas: 0, erros: [] as string[] };
+  const amanha = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const resumo = { chegadas: 0, despedidas: 0, lembretes: 0, erros: [] as string[] };
 
   const configs = await buscarConfigs(supabase, [
     "modelo_whatsapp_chegada",
     "modelo_whatsapp_despedida",
     "modelo_whatsapp_resumo_diario",
+    "modelo_whatsapp_lembrete_pagamento",
     "pousada_endereco",
     "pousada_whatsapp",
+    "pousada_pix",
     "hora_checkin",
   ]);
 
@@ -85,6 +88,41 @@ export default async function handler(req: any, res: any) {
     });
     if (resultado.erro) resumo.erros.push(`Chegada de ${reserva.hospede_nome}: ${resultado.erro}`);
     resumo.chegadas++;
+  }
+
+  // Lembrete de pagamento pendente na véspera do check-in (pedido da
+  // Brenda): só pra reservas confirmadas, com check-in amanhã, cujo
+  // pagamento ainda está "pendente" (nenhum valor registrado). Some
+  // sozinho assim que ela marcar "sinal" ou "pago" na reserva.
+  const { data: chegadasAmanha, error: erroLembrete } = await supabase
+    .from("reservas")
+    .select("id, hospede_nome, whatsapp, checkin, pagamento")
+    .eq("checkin", amanha)
+    .eq("status", "confirmada")
+    .eq("pagamento", "pendente");
+
+  if (erroLembrete) {
+    resumo.erros.push(`Não consegui buscar as chegadas de amanhã: ${erroLembrete.message}`);
+  }
+
+  for (const reserva of chegadasAmanha || []) {
+    if (!reserva.whatsapp) continue;
+    if (await jaEnviada(supabase, reserva.id as string, "lembrete_pagamento")) continue;
+
+    const texto = preencherModelo(configs.get("modelo_whatsapp_lembrete_pagamento") || "", {
+      nome: ((reserva.hospede_nome as string) || "").split(" ")[0] || "",
+      checkin: formatarDataBR(reserva.checkin as string),
+      pix: configs.get("pousada_pix") || "",
+    });
+
+    const resultado = await enviarOuRegistrar(supabase, {
+      reservaId: reserva.id as string,
+      modelo: "lembrete_pagamento",
+      telefone: reserva.whatsapp as string,
+      texto,
+    });
+    if (resultado.erro) resumo.erros.push(`Lembrete de ${reserva.hospede_nome}: ${resultado.erro}`);
+    resumo.lembretes++;
   }
 
   const { data: despedidasHoje, error: erroDespedidas } = await supabase

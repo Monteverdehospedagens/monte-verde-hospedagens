@@ -19,6 +19,7 @@ export const CHAVES_MODELOS_WHATSAPP = [
   "modelo_whatsapp_despedida",
   "modelo_whatsapp_aviso_novo_pedido",
   "modelo_whatsapp_resumo_diario",
+  "modelo_whatsapp_lembrete_pagamento",
 ] as const;
 
 export async function listarConfigs(chaves: readonly string[]): Promise<Record<string, string>> {

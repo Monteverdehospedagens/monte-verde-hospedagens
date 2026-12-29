@@ -61,8 +61,8 @@ const SECOES: Secao[] = [
   {
     titulo: "WhatsApp automático e avisos por e-mail (Etapa 8)",
     itens: [
-      "O sistema prepara sozinho mensagens de WhatsApp pro hóspede: confirmação da reserva, boas-vindas no dia da chegada (já com as instruções de check-in que você cadastrar no quarto) e agradecimento no dia da saída.",
-      "Quando você toca em 'Confirmar pré-reserva' em Reservas, já aparece na hora uma telinha com a mensagem pronta e um botão 'Abrir no WhatsApp' pra mandar pro hóspede. Chegada e despedida são checadas sozinhas uma vez por dia, de manhã — só funcionam se o 'WhatsApp' do hóspede estiver preenchido na reserva.",
+      "O sistema prepara sozinho mensagens de WhatsApp pro hóspede: confirmação da reserva, lembrete de pagamento pendente na véspera do check-in (com a chave Pix, só se ainda estiver 'pendente' na reserva), boas-vindas no dia da chegada (já com as instruções de check-in que você cadastrar no quarto) e agradecimento no dia da saída.",
+      "Quando você toca em 'Confirmar pré-reserva' em Reservas, já aparece na hora uma telinha com a mensagem pronta e um botão 'Abrir no WhatsApp' pra mandar pro hóspede. Lembrete, chegada e despedida são checados sozinhos uma vez por dia, de manhã — só funcionam se o 'WhatsApp' do hóspede estiver preenchido na reserva.",
       "Os avisos que são só pra você (pedido novo pelo site, e um resumo de manhã com quem chega hoje, quem sai hoje e quantas reservas confirmadas tem no total) vão por e-mail, pro endereço monteverde487@gmail.com, assim que a conta da Resend (resend.com) estiver configurada — é de graça e simples de criar, sem precisar de WhatsApp Business API.",
       "Enquanto a Resend não estiver configurada, esses dois avisos (pedido novo e resumo) caem numa caixinha '📨 Mensagens de WhatsApp pra enviar' no topo da página Reservas, com um botão 'Abrir' e um ✓ pra marcar como enviado — assim nada se perde.",
       "Se um dia você quiser que as mensagens pro hóspede também saiam 100% sozinhas (sem abrir o WhatsApp manualmente), dá pra conectar uma conta de verdade na API do WhatsApp (Z-API ou Meta) — me chama que eu te explico o passo a passo.",

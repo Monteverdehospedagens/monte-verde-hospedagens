@@ -22,6 +22,7 @@ const NOMES_MODELO: Record<string, string> = {
   aviso_novo_pedido: "Novo pedido pelo site",
   resumo_diario: "Resumo do dia (chegadas e saídas)",
   recusa: "Aviso de pedido recusado",
+  lembrete_pagamento: "Lembrete de pagamento pendente (véspera do check-in)",
 };
 
 type Aba = "proximas" | "hospedados" | "concluidas" | "canceladas" | "todas";
