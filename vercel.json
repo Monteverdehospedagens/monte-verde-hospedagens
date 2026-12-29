@@ -1,7 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:caminho*", "destination": "/api/:caminho*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "crons": [
     { "path": "/api/cron/sincronizar-airbnb", "schedule": "0 8 * * *" }
