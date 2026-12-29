@@ -5,6 +5,7 @@ import { supabaseConfigurado } from "./lib/supabase";
 import AppShell from "./components/layout/AppShell";
 import LoginPage from "./pages/LoginPage";
 import MapeamentoPage from "./pages/MapeamentoPage";
+import MensagensPage from "./pages/MensagensPage";
 import QuartosPage from "./pages/QuartosPage";
 import ReservasPage from "./pages/ReservasPage";
 import CalendarioPage from "./pages/CalendarioPage";
@@ -91,6 +92,7 @@ export default function App() {
       <Route path="/admin/hospedes" element={<Protegido><HospedesPage /></Protegido>} />
       <Route path="/admin/financeiro" element={<Protegido><FinanceiroPage /></Protegido>} />
       <Route path="/admin/quartos" element={<Protegido><QuartosPage /></Protegido>} />
+      <Route path="/admin/mensagens" element={<Protegido><MensagensPage /></Protegido>} />
       <Route path="/admin/mapeamento" element={<Protegido><MapeamentoPage /></Protegido>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />

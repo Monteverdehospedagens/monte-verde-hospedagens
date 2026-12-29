@@ -18,6 +18,7 @@ const ITENS: ItemMenu[] = [
   { rota: "/admin/hospedes", rotulo: "Hóspedes", emoji: "👥" },
   { rota: "/admin/financeiro", rotulo: "Financeiro", emoji: "💰", somenteAdmin: true },
   { rota: "/admin/quartos", rotulo: "Quartos", emoji: "🗝️" },
+  { rota: "/admin/mensagens", rotulo: "Mensagens", emoji: "💬", somenteAdmin: true },
   { rota: "/admin/mapeamento", rotulo: "Mapeamento", emoji: "🧭", somenteAdmin: true },
 ];
 
@@ -32,7 +33,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   // O botão "+ Reserva" fica em quase todas as telas, menos onde não faz
   // sentido criar uma reserva (login, mapeamento).
-  const mostrarBotaoReserva = !["/admin/mapeamento", "/admin/reservas"].includes(local.pathname);
+  const mostrarBotaoReserva = !["/admin/mapeamento", "/admin/reservas", "/admin/mensagens"].includes(
+    local.pathname
+  );
 
   // "Modo apresentação" dos Indicadores: tela cheia, sem menus — seção 6.3.
   const emApresentacao =

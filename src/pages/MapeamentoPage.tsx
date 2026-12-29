@@ -28,6 +28,7 @@ const SECOES: Secao[] = [
       "Hóspedes: cadastro, frequência e histórico de visitas de cada pessoa.",
       "Financeiro: o livro-caixa — entradas, saídas, retiradas e poupança, só para administrador.",
       "Quartos: cadastro e preços dos quartos/kitnetes.",
+      "Mensagens: edite aqui os dados da pousada (WhatsApp, e-mail, Pix, endereço) e os textos das mensagens automáticas de WhatsApp, sem precisar entrar no Supabase. Só para administrador.",
       "Mapeamento: esta página — o guia de uso.",
     ],
   },
@@ -65,7 +66,7 @@ const SECOES: Secao[] = [
       "Os avisos que são só pra você (pedido novo pelo site, e um resumo de manhã com quem chega hoje, quem sai hoje e quantas reservas confirmadas tem no total) vão por e-mail, pro endereço monteverde487@gmail.com, assim que a conta da Resend (resend.com) estiver configurada — é de graça e simples de criar, sem precisar de WhatsApp Business API.",
       "Enquanto a Resend não estiver configurada, esses dois avisos (pedido novo e resumo) caem numa caixinha '📨 Mensagens de WhatsApp pra enviar' no topo da página Reservas, com um botão 'Abrir' e um ✓ pra marcar como enviado — assim nada se perde.",
       "Se um dia você quiser que as mensagens pro hóspede também saiam 100% sozinhas (sem abrir o WhatsApp manualmente), dá pra conectar uma conta de verdade na API do WhatsApp (Z-API ou Meta) — me chama que eu te explico o passo a passo.",
-      "Os textos de cada mensagem ficam guardados no sistema (tabela de configurações) e dá pra eu ajustar a hora que você quiser, é só pedir.",
+      "Os textos de cada mensagem, e os dados da pousada (WhatsApp, e-mail, Pix, endereço), dá pra editar direto na aba Mensagens — sem precisar entrar no Supabase.",
     ],
   },
   {
