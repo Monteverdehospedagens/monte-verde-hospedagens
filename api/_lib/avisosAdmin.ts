@@ -11,7 +11,17 @@ type ClienteAdmin = ReturnType<typeof createClient>;
 
 export async function avisarPousada(
   admin: ClienteAdmin,
-  opts: { reservaId?: string | null; modelo: string; assunto: string; texto: string }
+  opts: {
+    reservaId?: string | null;
+    modelo: string;
+    assunto: string;
+    texto: string;
+    // Pedido da Brenda: o aviso de pedido novo é algo que ela precisa agir
+    // (confirmar ou recusar), então além do e-mail ele também aparece
+    // sempre na caixinha do painel — fica mais fácil de ver do que ir
+    // procurar a reserva no meio da lista.
+    tambemNaCaixinha?: boolean;
+  }
 ): Promise<void> {
   const { data: configRows } = await admin
     .from("config")
@@ -19,8 +29,11 @@ export async function avisarPousada(
     .in("chave", ["pousada_email", "pousada_whatsapp"]);
   const mapa = new Map((configRows || []).map((l: any) => [l.chave as string, l.valor as string]));
   const email = (mapa.get("pousada_email") as string) || "";
+  const whatsappPousada = (mapa.get("pousada_whatsapp") as string) || "";
 
-  if (email && process.env.RESEND_API_KEY) {
+  const emailConfigurado = !!(email && process.env.RESEND_API_KEY);
+
+  if (emailConfigurado) {
     const resultado = await enviarEmail({ to: email, subject: opts.assunto, texto: opts.texto });
     await admin.from("mensagens_whatsapp").insert({
       reserva_id: opts.reservaId || null,
@@ -31,15 +44,18 @@ export async function avisarPousada(
       erro: resultado.erro || null,
       enviado_em: resultado.enviado ? new Date().toISOString() : null,
     });
-    return;
   }
 
-  const whatsappPousada = (mapa.get("pousada_whatsapp") as string) || "";
-  await admin.from("mensagens_whatsapp").insert({
-    reserva_id: opts.reservaId || null,
-    modelo: opts.modelo,
-    destinatario: whatsappPousada,
-    texto: opts.texto,
-    status: "manual",
-  });
+  // Sem e-mail configurado, cai sempre na caixinha (senão o aviso se
+  // perderia). Com e-mail configurado, só duplica na caixinha quando foi
+  // pedido explicitamente (aviso de pedido novo).
+  if (!emailConfigurado || opts.tambemNaCaixinha) {
+    await admin.from("mensagens_whatsapp").insert({
+      reserva_id: opts.reservaId || null,
+      modelo: opts.modelo,
+      destinatario: whatsappPousada,
+      texto: opts.texto,
+      status: "manual",
+    });
+  }
 }

@@ -89,6 +89,7 @@ export default async function handler(req: any, res: any) {
     modelo: "aviso_novo_pedido",
     assunto: `🔔 Novo pedido de reserva — ${quartoNome}`,
     texto,
+    tambemNaCaixinha: true,
   });
 
   res.status(200).json({ ok: true });
