@@ -60,7 +60,7 @@ const SECOES: Secao[] = [
   {
     titulo: "WhatsApp automático (Etapa 8)",
     itens: [
-      "O sistema prepara sozinho 4 mensagens: confirmação da reserva, aviso pra você quando chega um pedido novo pelo site, boas-vindas no dia da chegada e agradecimento no dia da saída (lembrando de deixar a chave).",
+      "O sistema prepara sozinho 5 mensagens: confirmação da reserva, aviso pra você quando chega um pedido novo pelo site, boas-vindas no dia da chegada, agradecimento no dia da saída (lembrando de deixar a chave) e um resumo diário só pra você, de manhã, com quem chega hoje, quem sai hoje e quantas reservas confirmadas tem no total.",
       "Quando você toca em 'Confirmar pré-reserva' em Reservas, já aparece na hora uma telinha com a mensagem pronta e um botão 'Abrir no WhatsApp' pra mandar pro hóspede.",
       "As outras três (novo pedido, chegada e despedida) aparecem numa caixinha '📨 Mensagens de WhatsApp pra enviar' no topo da página Reservas, assim que forem geradas — cada uma com um botão 'Abrir' (já leva pro WhatsApp com o texto pronto) e um ✓ pra marcar como enviada e tirar da lista.",
       "Chegada e despedida são checadas uma vez por dia, de manhã — por isso só funcionam se o campo 'WhatsApp' do hóspede estiver preenchido na reserva.",

@@ -62,5 +62,7 @@ insert into public.config (chave, valor) values
   ('modelo_whatsapp_despedida',
    '"Muito obrigada por ficar com a gente, {nome}! 🌿 Esperamos que tenha aproveitado bastante.\nSe puder, deixe a chave no local combinado no check-in.\nVolte sempre! 💚"'),
   ('modelo_whatsapp_aviso_novo_pedido',
-   '"🔔 Novo pedido de reserva pelo site!\n{nome} pediu {quarto} de {checkin} a {checkout} ({hospedes} hóspede(s)).\nEntre no painel para confirmar."')
+   '"🔔 Novo pedido de reserva pelo site!\n{nome} pediu {quarto} de {checkin} a {checkout} ({hospedes} hóspede(s)).\nEntre no painel para confirmar."'),
+  ('modelo_whatsapp_resumo_diario',
+   '"🌞 Bom dia! Resumo de hoje na Monte Verde Hospedagens:\n\n🛬 Chegando hoje:\n{lista_chegadas}\n\n🛫 Saindo hoje:\n{lista_saidas}\n\n✅ {total_confirmadas} reserva(s) confirmada(s) no total (aguardando chegada)."')
 on conflict (chave) do nothing;

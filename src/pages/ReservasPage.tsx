@@ -20,6 +20,7 @@ const NOMES_MODELO: Record<string, string> = {
   chegada: "Boas-vindas (dia da chegada)",
   despedida: "Agradecimento (dia da saída)",
   aviso_novo_pedido: "Novo pedido pelo site",
+  resumo_diario: "Resumo do dia (chegadas e saídas)",
 };
 
 type Aba = "proximas" | "hospedados" | "concluidas" | "canceladas" | "todas";

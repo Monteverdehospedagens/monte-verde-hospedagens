@@ -42,7 +42,9 @@ export default async function handler(req: any, res: any) {
   const configs = await buscarConfigs(supabase, [
     "modelo_whatsapp_chegada",
     "modelo_whatsapp_despedida",
+    "modelo_whatsapp_resumo_diario",
     "pousada_endereco",
+    "pousada_whatsapp",
     "hora_checkin",
   ]);
 
@@ -103,6 +105,45 @@ export default async function handler(req: any, res: any) {
     });
     if (resultado.erro) resumo.erros.push(`Despedida de ${reserva.hospede_nome}: ${resultado.erro}`);
     resumo.despedidas++;
+  }
+
+  // Resumo do dia pra pousada (pedido da Brenda): quem chega hoje, quem
+  // sai hoje e quantas reservas confirmadas tem no total aguardando
+  // chegada. Vira uma mensagem única, mandada (ou deixada pendente) pro
+  // WhatsApp da própria pousada — nunca pro hóspede.
+  const { data: jaMandouHoje } = await supabase
+    .from("mensagens_whatsapp")
+    .select("id")
+    .eq("modelo", "resumo_diario")
+    .gte("criado_em", `${hoje}T00:00:00Z`)
+    .limit(1);
+
+  if (!jaMandouHoje || jaMandouHoje.length === 0) {
+    const nomeComQuarto = (lista: typeof chegadasHoje) =>
+      (lista || []).length
+        ? (lista || [])
+            .map((r: any) => `• ${r.hospede_nome} — ${r.quartos?.nome || "quarto"}`)
+            .join("\n")
+        : "Ninguém.";
+
+    const { count: totalConfirmadas } = await supabase
+      .from("reservas")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "confirmada");
+
+    const textoResumo = preencherModelo(configs.get("modelo_whatsapp_resumo_diario") || "", {
+      lista_chegadas: nomeComQuarto(chegadasHoje),
+      lista_saidas: nomeComQuarto(despedidasHoje),
+      total_confirmadas: String(totalConfirmadas ?? 0),
+    });
+
+    const resultadoResumo = await enviarOuRegistrar(supabase, {
+      reservaId: null,
+      modelo: "resumo_diario",
+      telefone: configs.get("pousada_whatsapp") || "",
+      texto: textoResumo,
+    });
+    if (resultadoResumo.erro) resumo.erros.push(`Resumo diário: ${resultadoResumo.erro}`);
   }
 
   res.status(200).json(resumo);
