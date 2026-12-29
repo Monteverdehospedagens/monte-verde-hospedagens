@@ -12,13 +12,14 @@ const SECOES: Secao[] = [
   {
     titulo: "Como entrar no sistema",
     itens: [
-      "Abra o endereço do site (o link vai ficar salvo nos favoritos do seu celular/computador).",
-      "Digite o e-mail e a senha cadastrados.",
+      "Desde a Etapa 6, o endereço principal do site (ex.: monte-verde-gestao.vercel.app) mostra o site público, que qualquer visitante vê sem precisar entrar com senha.",
+      "O seu painel (o que só a pousada usa) agora fica em .../admin — por exemplo monte-verde-gestao.vercel.app/admin. Atualize o atalho salvo na tela inicial do seu celular para esse endereço com /admin no final.",
+      "Em /admin, digite o e-mail e a senha cadastrados.",
       "Se errar a senha, não tem problema: tente de novo com calma.",
     ],
   },
   {
-    titulo: "Onde fica cada coisa",
+    titulo: "Onde fica cada coisa (dentro de /admin)",
     itens: [
       "Painel: visão geral do mês (hoje, alertas, ocupação dos quartos, ranking e previsão).",
       "Calendário: quartos e kitnetes dia a dia, com as cores de disponível/ocupado/check-in/check-out.",
@@ -28,6 +29,20 @@ const SECOES: Secao[] = [
       "Financeiro: o livro-caixa — entradas, saídas, retiradas e poupança, só para administrador.",
       "Quartos: cadastro e preços dos quartos/kitnetes.",
       "Mapeamento: esta página — o guia de uso.",
+    ],
+  },
+  {
+    titulo: "Site público e pré-reservas (Etapa 6)",
+    itens: [
+      "O site público (endereço principal, sem /admin) tem as páginas Início, Quartos, Disponibilidade, Como chegar, Contato e Ficha de cadastro — qualquer visitante vê, sem precisar de login.",
+      "Importante: nenhum quarto aparece no site sozinho. Vá em Quartos, abra cada quarto que quiser oferecer pela internet e marque a opção 'Publicar no site público' (dá pra escolher quais sim e quais não).",
+      "Ainda em Quartos, dá pra escrever as comodidades de cada um (ex.: Wi-Fi, Ar-condicionado), separadas por vírgula — elas aparecem como selinhos na página do quarto no site.",
+      "Na página Disponibilidade, o hóspede escolhe as datas e quantas pessoas, vê os quartos livres com o preço já calculado e pode 'Pedir reserva' preenchendo nome, WhatsApp, CPF, e-mail e cidade.",
+      "Esse pedido entra no seu painel (em Reservas) como 'Pré-reserva', com a tag 'Pedido pelo site'. Abra a reserva e toque em 'Confirmar pré-reserva' para virar uma reserva confirmada de verdade.",
+      "As datas do pedido ficam seguras por um tempo (24 horas, configurável) enquanto você não confirma. Se ninguém confirmar a tempo, o sistema cancela sozinho e libera as datas de novo.",
+      "A Ficha de cadastro do site é a mesma de sempre, só que o hóspede preenche pela internet e os dados já chegam direto no seu cadastro de Hóspedes.",
+      "As fotos dos quartos no site ainda não foram implementadas — por enquanto aparece um ícone no lugar da foto; isso pode ser adicionado depois, se você quiser.",
+      "O aviso automático no seu WhatsApp toda vez que chegar um pedido pelo site só chega na Etapa 8 — até lá, é preciso abrir o painel de vez em quando pra ver se chegou pedido novo.",
     ],
   },
   {

@@ -5,6 +5,7 @@ import {
   atualizarReserva,
   buscarReserva,
   cancelarReserva,
+  confirmarPreReserva,
   criarReserva,
   fazerCheckin,
   fazerCheckout,
@@ -269,10 +270,11 @@ export default function ReservaForm({
     }
   }
 
-  async function aoMudarStatusRapido(acao: "checkin" | "checkout" | "pago") {
+  async function aoMudarStatusRapido(acao: "confirmar" | "checkin" | "checkout" | "pago") {
     if (!reservaId) return;
     setSalvando(true);
     try {
+      if (acao === "confirmar") await confirmarPreReserva(reservaId);
       if (acao === "checkin") await fazerCheckin(reservaId);
       if (acao === "checkout") await fazerCheckout(reservaId);
       if (acao === "pago") {
@@ -575,8 +577,25 @@ export default function ReservaForm({
               />
             </label>
 
+            {reservaOriginal && reservaOriginal.status === "pre_reserva" && reservaOriginal.expira_em && (
+              <p className="text-xs bg-status-checkin/10 text-status-checkin rounded-lg px-3 py-2">
+                Pedido vindo do site. Se ninguém confirmar até{" "}
+                {new Date(reservaOriginal.expira_em).toLocaleString("pt-BR")}, a pré-reserva é cancelada sozinha e as
+                datas ficam livres de novo.
+              </p>
+            )}
+
             {reservaOriginal && reservaOriginal.status !== "cancelada" && (
               <div className="flex flex-wrap gap-2 border-t border-black/5 pt-3">
+                {reservaOriginal.status === "pre_reserva" && (
+                  <button
+                    type="button"
+                    onClick={() => aoMudarStatusRapido("confirmar")}
+                    className="text-xs bg-status-disponivel/10 text-status-disponivel rounded-lg px-3 py-2"
+                  >
+                    Confirmar pré-reserva
+                  </button>
+                )}
                 {reservaOriginal.status === "confirmada" && (
                   <button
                     type="button"

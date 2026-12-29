@@ -21,6 +21,8 @@ function novoFormulario(): FormularioQuarto {
     obs: "",
     ical_airbnb_url: "",
     publicado_no_site: false,
+    fotos: [],
+    comodidades: [],
   };
 }
 
@@ -140,7 +142,14 @@ export default function QuartosPage() {
               className="text-left bg-card-light rounded-xl p-4 border border-black/5 flex items-center justify-between"
             >
               <div>
-                <p className="font-medium text-ink-light">{q.nome}</p>
+                <p className="font-medium text-ink-light flex items-center gap-2">
+                  {q.nome}
+                  {q.publicado_no_site && (
+                    <span className="text-[10px] bg-status-disponivel/15 text-status-disponivel rounded-full px-2 py-0.5">
+                      No site
+                    </span>
+                  )}
+                </p>
                 <p className="text-xs text-ink-light/60">
                   {q.tipo === "diaria" ? "Por diária" : q.tipo === "mensal" ? "Mensal" : "Kitnete"} ·
                   capacidade {q.capacidade} ·{" "}
@@ -292,6 +301,35 @@ export default function QuartosPage() {
                 <option value="manutencao">Em manutenção</option>
                 <option value="inativo">Inativo</option>
               </select>
+            </label>
+
+            <label className="flex items-center gap-2 text-sm bg-status-disponivelBg rounded-lg px-3 py-2.5">
+              <input
+                type="checkbox"
+                checked={editando.publicado_no_site}
+                onChange={(e) => setEditando({ ...editando, publicado_no_site: e.target.checked })}
+              />
+              Publicar no site público (hóspedes podem ver e pedir reserva deste quarto)
+            </label>
+
+            <label className="text-sm">
+              Comodidades (separadas por vírgula)
+              <input
+                type="text"
+                value={(editando.comodidades || []).join(", ")}
+                onChange={(e) =>
+                  setEditando({
+                    ...editando,
+                    comodidades: e.target.value
+                      .split(",")
+                      .map((item) => item.trim())
+                      .filter((item) => item.length > 0),
+                  })
+                }
+                placeholder="Ex.: Wi-Fi, Ar-condicionado, Frigobar"
+                className="w-full mt-1 rounded-lg border border-black/10 px-3 py-2"
+              />
+              <span className="text-xs text-ink-light/50">Aparecem como selinhos na página do quarto no site.</span>
             </label>
 
             <label className="text-sm">

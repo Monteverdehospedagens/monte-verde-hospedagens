@@ -16,7 +16,7 @@ export default defineConfig({
         theme_color: "#41452F",
         background_color: "#F2EDE1",
         display: "standalone",
-        start_url: "/",
+        start_url: "/admin/painel",
         icons: [
           {
             src: "/marca/icone_dourado_transparente.png",

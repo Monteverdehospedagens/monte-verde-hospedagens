@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ReservaForm from "../components/reservas/ReservaForm";
 import { formatarDataBR, formatarMoeda } from "../lib/datas";
-import { listarQuartos, listarReservas, type Quarto, type Reserva } from "../lib/reservas";
+import { cancelarPreReservasExpiradas, listarQuartos, listarReservas, type Quarto, type Reserva } from "../lib/reservas";
 import { supabase } from "../lib/supabase";
 
 type Aba = "proximas" | "hospedados" | "concluidas" | "canceladas" | "todas";
@@ -55,6 +55,7 @@ export default function ReservasPage() {
   async function carregar() {
     setCarregando(true);
     try {
+      await cancelarPreReservasExpiradas().catch(() => {});
       const [listaReservas, listaQuartos] = await Promise.all([listarReservas(), listarQuartos()]);
       setReservas(listaReservas);
       setQuartos(listaQuartos);
@@ -176,6 +177,7 @@ export default function ReservasPage() {
                 <span className="text-xs text-ink-light/50">
                   {r.canal}
                   {r.origem === "airbnb_ical" ? " · Airbnb (iCal)" : ""}
+                  {r.origem === "site" ? " · Pedido pelo site" : ""}
                 </span>
                 <span className="numeros text-sm text-olive">{formatarMoeda(r.valor)}</span>
               </div>

@@ -200,7 +200,7 @@ export default function HospedesPage() {
 
                     <div className="flex flex-wrap gap-2 pt-2">
                       <Link
-                        to={`/reservas?nova=1&hospede_nome=${encodeURIComponent(p.nome)}&whatsapp=${encodeURIComponent(
+                        to={`/admin/reservas?nova=1&hospede_nome=${encodeURIComponent(p.nome)}&whatsapp=${encodeURIComponent(
                           hospedeCadastro?.whatsapp || ""
                         )}`}
                         className="text-xs bg-gold/20 text-olive-dark rounded-lg px-3 py-1.5"

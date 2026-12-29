@@ -15,6 +15,8 @@ export interface Quarto {
   limpeza: number;
   status: StatusQuarto;
   ordem: number;
+  fotos: string[];
+  comodidades: string[];
   obs: string | null;
   ical_airbnb_url: string | null;
   publicado_no_site: boolean;
@@ -62,6 +64,7 @@ export interface Reserva {
   status: StatusReserva;
   motivo_cancelamento: string | null;
   origem: string;
+  expira_em: string | null;
   obs: string | null;
   criado_em: string;
 }
@@ -303,6 +306,28 @@ export async function cancelarReserva(id: string, motivo: string): Promise<void>
     .from("reservas")
     .update({ status: "cancelada", motivo_cancelamento: motivo })
     .eq("id", id);
+  if (error) throw error;
+}
+
+// Confirma uma pré-reserva vinda do site (pedida pelo hóspede) — some o
+// prazo de validade, já que ela não corre mais risco de expirar sozinha.
+export async function confirmarPreReserva(id: string): Promise<void> {
+  const { error } = await supabase
+    .from("reservas")
+    .update({ status: "confirmada", expira_em: null })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+// Cancela sozinho qualquer pré-reserva do site cujo prazo (seção 7 do
+// prompt: "segura as datas por 24 horas") já passou — libera as datas pra
+// outro hóspede pedir. Chamado quando o Painel/Reservas carrega.
+export async function cancelarPreReservasExpiradas(): Promise<void> {
+  const { error } = await supabase
+    .from("reservas")
+    .update({ status: "cancelada", motivo_cancelamento: "Pré-reserva expirou sem confirmação" })
+    .eq("status", "pre_reserva")
+    .lt("expira_em", new Date().toISOString());
   if (error) throw error;
 }
 

@@ -1,9 +1,9 @@
+import { type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
 import { supabaseConfigurado } from "./lib/supabase";
 import AppShell from "./components/layout/AppShell";
 import LoginPage from "./pages/LoginPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
 import MapeamentoPage from "./pages/MapeamentoPage";
 import QuartosPage from "./pages/QuartosPage";
 import ReservasPage from "./pages/ReservasPage";
@@ -12,6 +12,12 @@ import FinanceiroPage from "./pages/FinanceiroPage";
 import HospedesPage from "./pages/HospedesPage";
 import PainelPage from "./pages/PainelPage";
 import IndicadoresPage from "./pages/IndicadoresPage";
+import InicioPage from "./pages/site/InicioPage";
+import QuartosSitePage from "./pages/site/QuartosSitePage";
+import DisponibilidadePage from "./pages/site/DisponibilidadePage";
+import ComoChegarPage from "./pages/site/ComoChegarPage";
+import ContatoPage from "./pages/site/ContatoPage";
+import CadastroSitePage from "./pages/site/CadastroSitePage";
 
 function Carregando() {
   return (
@@ -54,35 +60,40 @@ function ConfiguracaoFaltando() {
   );
 }
 
-export default function App() {
+// Protege as telas do painel administrativo (/admin/...): sem login, mostra
+// a tela de entrar; com login, mostra a tela pedida dentro do menu (AppShell).
+function Protegido({ children }: { children: ReactNode }) {
   const { carregando, usuario } = useAuth();
+  if (carregando) return <Carregando />;
+  if (!usuario) return <LoginPage />;
+  return <AppShell>{children}</AppShell>;
+}
 
+export default function App() {
   if (!supabaseConfigurado) return <ConfiguracaoFaltando />;
 
-  if (carregando) return <Carregando />;
-
-  if (!usuario) {
-    return (
-      <Routes>
-        <Route path="*" element={<LoginPage />} />
-      </Routes>
-    );
-  }
-
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<Navigate to="/painel" replace />} />
-        <Route path="/painel" element={<PainelPage />} />
-        <Route path="/calendario" element={<CalendarioPage />} />
-        <Route path="/reservas" element={<ReservasPage />} />
-        <Route path="/indicadores" element={<IndicadoresPage />} />
-        <Route path="/hospedes" element={<HospedesPage />} />
-        <Route path="/financeiro" element={<FinanceiroPage />} />
-        <Route path="/quartos" element={<QuartosPage />} />
-        <Route path="/mapeamento" element={<MapeamentoPage />} />
-        <Route path="*" element={<Navigate to="/painel" replace />} />
-      </Routes>
-    </AppShell>
+    <Routes>
+      {/* Site público — qualquer pessoa pode ver, sem login */}
+      <Route path="/" element={<InicioPage />} />
+      <Route path="/quartos" element={<QuartosSitePage />} />
+      <Route path="/disponibilidade" element={<DisponibilidadePage />} />
+      <Route path="/como-chegar" element={<ComoChegarPage />} />
+      <Route path="/contato" element={<ContatoPage />} />
+      <Route path="/cadastro" element={<CadastroSitePage />} />
+
+      {/* Painel administrativo — exige login */}
+      <Route path="/admin" element={<Navigate to="/admin/painel" replace />} />
+      <Route path="/admin/painel" element={<Protegido><PainelPage /></Protegido>} />
+      <Route path="/admin/calendario" element={<Protegido><CalendarioPage /></Protegido>} />
+      <Route path="/admin/reservas" element={<Protegido><ReservasPage /></Protegido>} />
+      <Route path="/admin/indicadores" element={<Protegido><IndicadoresPage /></Protegido>} />
+      <Route path="/admin/hospedes" element={<Protegido><HospedesPage /></Protegido>} />
+      <Route path="/admin/financeiro" element={<Protegido><FinanceiroPage /></Protegido>} />
+      <Route path="/admin/quartos" element={<Protegido><QuartosPage /></Protegido>} />
+      <Route path="/admin/mapeamento" element={<Protegido><MapeamentoPage /></Protegido>} />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

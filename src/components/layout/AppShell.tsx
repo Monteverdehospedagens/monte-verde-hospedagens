@@ -11,14 +11,14 @@ interface ItemMenu {
 }
 
 const ITENS: ItemMenu[] = [
-  { rota: "/painel", rotulo: "Painel", emoji: "🏠" },
-  { rota: "/calendario", rotulo: "Calendário", emoji: "📅" },
-  { rota: "/reservas", rotulo: "Reservas", emoji: "🛏️" },
-  { rota: "/indicadores", rotulo: "Indicadores", emoji: "📊", somenteAdmin: true },
-  { rota: "/hospedes", rotulo: "Hóspedes", emoji: "👥" },
-  { rota: "/financeiro", rotulo: "Financeiro", emoji: "💰", somenteAdmin: true },
-  { rota: "/quartos", rotulo: "Quartos", emoji: "🗝️" },
-  { rota: "/mapeamento", rotulo: "Mapeamento", emoji: "🧭", somenteAdmin: true },
+  { rota: "/admin/painel", rotulo: "Painel", emoji: "🏠" },
+  { rota: "/admin/calendario", rotulo: "Calendário", emoji: "📅" },
+  { rota: "/admin/reservas", rotulo: "Reservas", emoji: "🛏️" },
+  { rota: "/admin/indicadores", rotulo: "Indicadores", emoji: "📊", somenteAdmin: true },
+  { rota: "/admin/hospedes", rotulo: "Hóspedes", emoji: "👥" },
+  { rota: "/admin/financeiro", rotulo: "Financeiro", emoji: "💰", somenteAdmin: true },
+  { rota: "/admin/quartos", rotulo: "Quartos", emoji: "🗝️" },
+  { rota: "/admin/mapeamento", rotulo: "Mapeamento", emoji: "🧭", somenteAdmin: true },
 ];
 
 export default function AppShell({ children }: { children: ReactNode }) {
@@ -32,11 +32,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   // O botão "+ Reserva" fica em quase todas as telas, menos onde não faz
   // sentido criar uma reserva (login, mapeamento).
-  const mostrarBotaoReserva = !["/mapeamento", "/reservas"].includes(local.pathname);
+  const mostrarBotaoReserva = !["/admin/mapeamento", "/admin/reservas"].includes(local.pathname);
 
   // "Modo apresentação" dos Indicadores: tela cheia, sem menus — seção 6.3.
   const emApresentacao =
-    local.pathname === "/indicadores" && new URLSearchParams(local.search).get("apresentacao") === "1";
+    local.pathname === "/admin/indicadores" && new URLSearchParams(local.search).get("apresentacao") === "1";
 
   if (emApresentacao) {
     return <main className="min-h-screen bg-bg-light">{children}</main>;
@@ -44,7 +44,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   async function aoSair() {
     await sair();
-    navigate("/login");
+    navigate("/admin/painel");
   }
 
   return (
@@ -89,7 +89,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       {/* Botão flutuante "+ Reserva", em quase todas as telas */}
       {mostrarBotaoReserva && (
         <Link
-          to="/reservas?nova=1"
+          to="/admin/reservas?nova=1"
           className="fixed right-4 bottom-20 md:bottom-6 z-20 bg-gold text-olive-dark rounded-full shadow-lg px-4 py-3 text-sm font-medium flex items-center gap-1"
         >
           <span aria-hidden>＋</span> Reserva

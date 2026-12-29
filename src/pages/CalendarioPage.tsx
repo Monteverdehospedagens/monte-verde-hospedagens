@@ -83,9 +83,9 @@ export default function CalendarioPage() {
     const saindo = reservaSaindoNoDia(quarto.id, dia);
     const reserva = ocupando || saindo;
     if (reserva) {
-      navigate(`/reservas?id=${reserva.id}`);
+      navigate(`/admin/reservas?id=${reserva.id}`);
     } else if (quarto.status === "ativo") {
-      navigate(`/reservas?quarto_id=${quarto.id}&checkin=${dia}`);
+      navigate(`/admin/reservas?quarto_id=${quarto.id}&checkin=${dia}`);
     }
   }
 
